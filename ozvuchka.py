@@ -34,6 +34,10 @@ REFS = {
     "palych": ("palych.mp3", "Хлеб был у меня. Вы не спрашивали."),
 }
 
+# Голос Кипиша, вырезанный из серии 1: начиная со второй серии Кипиш клонируется с него,
+# как остальные (в серии 1 — по описанию, как было).
+KIPISH_REF = ("golosa_obrazcy/kipish.wav", "Последний хлеб. Он МОЙ! А почему хлеб у тебя?!")
+
 KIPISH_VOICE = ("Молодой мужской голос мультяшного персонажа, высокий, звонкий и очень эмоциональный. "
                 "Вспыльчивый паникёр: говорит быстро, легко срывается на крик.")
 KIPISH_SEED = 101
@@ -99,6 +103,9 @@ EPISODES = {
 }
 EPISODE = os.environ.get("EPISODE", "seriya1")
 LINES = EPISODES[EPISODE]
+KIPISH_CLONE = EPISODE != "seriya1" and os.path.exists(KIPISH_REF[0])
+if KIPISH_CLONE:
+    REFS["kipish"] = KIPISH_REF
 KIPISH_SAMPLE_TEXT = "Последний хлеб. Он мой! А почему хлеб у тебя? Всё, я закипаю!"
 
 
@@ -118,7 +125,16 @@ def main():
     print(f"Серия: {EPISODE}, реплик: {len(LINES)}", flush=True)
     torch.set_num_threads(os.cpu_count() or 4)
 
-    # 1) Кипиш — по описанию
+    # 1) Кипиш — по описанию (только в серии 1; дальше — клон с golosa_obrazcy/kipish.wav)
+    if not KIPISH_CLONE:
+        design_kipish()
+
+    clone_others()
+
+    print(f"Готово! Скачай архив ozvuchka-audio-{EPISODE} внизу страницы запуска.", flush=True)
+
+
+def design_kipish():
     print("Загружаю модель VoiceDesign (для Кипиша)...", flush=True)
     design = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
                                            device_map="cpu", dtype=torch.float32)
@@ -137,7 +153,9 @@ def main():
     del design
     gc.collect()
 
-    # 2) Тоша, Пузя, Палыч — клонирование с образцов
+
+def clone_others():
+    # 2) Тоша, Пузя, Палыч (и Кипиш, если есть его образец) — клонирование с образцов
     print("Загружаю модель Base (клонирование голосов)...", flush=True)
     clone = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base",
                                           device_map="cpu", dtype=torch.float32)
@@ -146,15 +164,13 @@ def main():
         wav_path = to_wav(os.path.join(REF_DIR, fname), os.path.join(OUT_DIR, f"_ref_{who}.wav"))
         prompts[who] = clone.create_voice_clone_prompt(ref_audio=wav_path, ref_text=ref_text)
     for name, who, _, text in LINES:
-        if who == "kipish":
+        if who not in prompts:
             continue
         print(f"-> {name}: {text}", flush=True)
         wavs, sr = clone.generate_voice_clone(text=text, language=LANG, voice_clone_prompt=prompts[who])
         save(name, wavs[0], sr)
     for who in REFS:
         os.remove(os.path.join(OUT_DIR, f"_ref_{who}.wav"))
-
-    print(f"Готово! Скачай архив ozvuchka-audio-{EPISODE} внизу страницы запуска.", flush=True)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Установить системные пакеты
-        run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg fonts-dejavu-core fonts-noto-color-emoji
+        run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg librsvg2-bin fonts-open-sans fonts-noto-color-emoji
 
       - name: Установить Qwen3-TTS (версия для процессора)
         run: |
