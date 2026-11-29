@@ -78,35 +78,32 @@ def emoji(ch, size):
 CHAR_X = {"tosha": -450, "kipish": -150, "puzya": 150, "palych": 450}
 
 # Каждый сегмент: файл, кто говорит, кадр, тип подписи и её данные.
-#   kind="line"  : top — английская подпись (проявляется по словам), sub — русская внизу
-#   kind="ru"    : top — русская фраза (по словам, оранжевым), sub — английский перевод внизу
-#   kind="vocab" : en — английское слово, ru — русское, card — (эмодзи, «eat», «есть»)
+#   kind="line"  : top — реплика зелёным (проявляется по словам)
+#   kind="ru"    : top — фраза-загадка оранжевым, sub — что она значит (внизу)
+#   kind="vocab" : en — значение (зелёным), ru — слово (оранжевым), card — (эмодзи, «кушать», «есть»)
 #   kind="header": крупная надпись без перевода
 #   kind="karaoke": финальная скороговорка
 SEGMENTS = [
-    dict(f="V01", who="tosha", shot="wide", kind="line",
-         top="Russian is easy, right?", sub="Русский — это легко, да?"),
-    dict(f="V02", who="tosha", shot="close", kind="line",
-         top='How do you say "to eat" in Russian?', sub="Как сказать «есть» по-русски?"),
-    dict(f="V03", who="kipish", shot="close", kind="vocab", en="Eat", ru="Есть", card=("🍴", "eat", "есть")),
-    dict(f="V04", who="tosha", shot="close", kind="vocab", en="There is", ru="Есть", card=("👉", "there is", "есть")),
-    dict(f="V05", who="puzya", shot="close", kind="vocab", en="Yes, sir!", ru="Есть!", card=("🫡", "yes, sir", "есть")),
-    dict(f="V06", who="palych", shot="close", kind="vocab", en="Mine", ru="Мой", card=("🙋", "mine", "мой")),
-    dict(f="V07", who="puzya", shot="close", kind="vocab", en="Wash it!", ru="Мой!", card=("🧽", "wash", "мой")),
-    dict(f="V08", who="palych", shot="close", kind="vocab", en="Don't wash", ru="Не мой", card=("🙅", "don't wash", "не мой")),
-    dict(f="V09", who="tosha", shot="close", kind="vocab", en="Bread", ru="Хлеб", card=("🍞", "bread", "хлеб")),
-    dict(f="V10", who="tosha", shot="wide", kind="header", top="Try this"),
-    dict(f="V11", who="kipish", shot="close", kind="ru", top="Есть есть есть?", sub="Is there anything to eat?"),
+    dict(f="V01", who="tosha", shot="wide", kind="line", top="Русский — это легко, да?", sub=""),
+    dict(f="V02", who="tosha", shot="close", kind="line", top="Что значит «есть»?", sub=""),
+    dict(f="V03", who="kipish", shot="close", kind="vocab", en="Кушать", ru="Есть", card=("🍴", "кушать", "есть")),
+    dict(f="V04", who="tosha", shot="close", kind="vocab", en="Имеется", ru="Есть", card=("👉", "имеется", "есть")),
+    dict(f="V05", who="puzya", shot="close", kind="vocab", en="Так точно!", ru="Есть!", card=("🫡", "так точно", "есть")),
+    dict(f="V06", who="palych", shot="close", kind="vocab", en="Моё", ru="Мой", card=("🙋", "моё", "мой")),
+    dict(f="V07", who="puzya", shot="close", kind="vocab", en="Помой!", ru="Мой!", card=("🧽", "помой", "мой")),
+    dict(f="V08", who="palych", shot="close", kind="vocab", en="Не мыть", ru="Не мой", card=("🙅", "не мыть", "не мой")),
+    dict(f="V09", who="tosha", shot="close", kind="vocab", en="Батон", ru="Хлеб", card=("🍞", "батон", "хлеб")),
+    dict(f="V10", who="tosha", shot="wide", kind="header", top="А теперь попробуй"),
+    dict(f="V11", who="kipish", shot="close", kind="ru", top="Есть есть есть?", sub="(есть что поесть?)"),
     dict(f="V12", who="tosha", shot="close", kind="ru", top="Есть! Есть есть есть!",
-         sub="Yes, sir! There is something to eat!"),
-    dict(f="V13", who="palych", shot="close", kind="ru", top="Хлеб — мой.", sub="The bread is mine."),
-    dict(f="V14", who="puzya", shot="close", kind="ru", top="Мой? Мою!", sub="Wash it? I'll wash it!"),
-    dict(f="V15", who="palych", shot="close", kind="ru", top="Мой — не мой!", sub="It's MINE — don't wash it!"),
+         sub="(так точно! есть что поесть!)"),
+    dict(f="V13", who="palych", shot="close", kind="ru", top="Хлеб — мой.", sub="(это моё)"),
+    dict(f="V14", who="puzya", shot="close", kind="ru", top="Мой? Мою!", sub="(помыть? помою!)"),
+    dict(f="V15", who="palych", shot="close", kind="ru", top="Мой — не мой!", sub="(он мой — не мой его!)"),
     dict(f="V16", who="kipish", shot="karaoke", kind="karaoke",
          lines=["Есть есть есть?", "Есть! Есть есть есть!", "Хлеб мой? Мой!", "Мой — не мой!"],
-         subs=["Anything to eat? Yes, sir! There is!", "Is the bread mine? Wash it!", "It's mine — don't wash it!"]),
-    dict(f="V17", who="puzya", shot="close", kind="line",
-         top="Oops… I absorbed it again.", sub="Ой… я его опять впитала."),
+         subs=["(есть что поесть? так точно, есть!)", "(хлеб мой? помой!)", "(он мой — не мой его!)"]),
+    dict(f="V17", who="puzya", shot="close", kind="line", top="Ой… я его опять впитала.", sub=""),
 ]
 PAD = {"line": (0.25, 0.35), "ru": (0.15, 0.35), "vocab": (0.55, 0.35),
        "header": (0.2, 0.3), "karaoke": (0.3, 0.6)}
@@ -512,13 +509,11 @@ def draw_overlay(img, d, seg, t):
     kind = seg["kind"]
     if kind in ("line", "ru"):
         words, times = word_times(seg["top"], seg["v0"], seg["v1"])
-        if kind == "line":
-            # английская подпись проявляется чуть раньше голоса
-            times = [seg["start"] + (tt - seg["v0"]) * 0.9 for tt in times]
         rev = sum(1 for tt in times if t >= tt)
         col, faded = (GREEN, (190, 205, 180)) if kind == "line" else (ORANGE, ORANGE_FADED)
         draw_words(d, words, rev, 110, 54, col, faded, maxw=620)
-        draw_sub(d, seg["sub"])
+        if seg["sub"]:
+            draw_sub(d, seg["sub"])
     elif kind == "header":
         draw_words(d, seg["top"].split(), 999, 140, 78, GREEN, GREEN)
     elif kind == "vocab":
@@ -528,7 +523,6 @@ def draw_overlay(img, d, seg, t):
         else:
             draw_words(d, [seg["ru"]], 1, 120, 84, ORANGE, ORANGE)
             draw_card(img, d, seg["card"], seg["start"], t)
-            draw_sub(d, seg["en"])
     elif kind == "karaoke":
         text = " ".join(seg["lines"])
         words, times = word_times(text, seg["v0"], seg["v1"])
@@ -541,7 +535,7 @@ def draw_overlay(img, d, seg, t):
             y = draw_words(d, lw, loc_rev, y, 46, (176, 80, 22), ORANGE_FADED, current=loc_cur,
                            cur_col=ORANGE, maxw=660)
             idx += len(lw)
-        # английский перевод — по частям, в такт
+        # что это значит — по частям, в такт
         part = min(len(seg["subs"]) - 1, int((t - seg["v0"]) / max(0.1, (seg["v1"] - seg["v0"])) * len(seg["subs"])))
         draw_sub(d, seg["subs"][max(0, part)])
 
