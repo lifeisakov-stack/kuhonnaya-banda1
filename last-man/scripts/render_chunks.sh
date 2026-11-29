@@ -11,7 +11,7 @@ for ((s=0; s<TOTAL; s+=STEP)); do
   e=$((s+STEP-1)); [ $e -ge $TOTAL ] && e=$((TOTAL-1))
   f=$(printf "out/chunks/c%05d.mp4" $s)
   [ -f "$f" ] && continue
-  npx remotion render $SRC LastMan "$f.tmp.mp4" --frames=$s-$e --muted --concurrency=4 --crf=17 \
+  npx remotion render $SRC LastMan "$f.tmp.mp4" --frames=$s-$e --muted --concurrency=4 --crf=17 --timeout=120000 \
      --browser-executable=$CHROME --log=error > out/chunk.log 2>&1
   mv "$f.tmp.mp4" "$f"; echo "chunk $s-$e done"
 done

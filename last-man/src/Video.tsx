@@ -1,14 +1,16 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate, delayRender, continueRender } from 'remotion';
 import timings from './timings.json';
+import { MONTSERRAT_B64 } from './fontData';
 import { Vignette, W, H } from './lib/World';
 import * as A from './scenes/A';
 import * as B from './scenes/B';
 import * as C from './scenes/C';
 import type { SceneProps } from './scenes/A';
 
-const fontHandle = delayRender('Montserrat');
-const face = new FontFace('Montserrat', `url(${staticFile('fonts/Montserrat.ttf')})`, { weight: '100 900' });
+const fontHandle = delayRender('Montserrat', { timeoutInMilliseconds: 120000 });
+const fontBytes = Uint8Array.from(atob(MONTSERRAT_B64), (c) => c.charCodeAt(0));
+const face = new FontFace('Montserrat', fontBytes.buffer, { weight: '100 900' });
 face
   .load()
   .then(() => {
