@@ -11,6 +11,7 @@ on:
         options:
           - seriya1
           - russian_is_easy
+          - russian_is_easy_scenki
 
 jobs:
   tts:
@@ -26,18 +27,29 @@ jobs:
           python-version: "3.12"
 
       - name: Установить системные пакеты
-        run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y sox libsox-dev ffmpeg fonts-dejavu-core fonts-noto-color-emoji
 
       - name: Установить Qwen3-TTS (версия для процессора)
         run: |
           pip install --upgrade pip
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install qwen-tts soundfile numpy
+          pip install qwen-tts soundfile numpy pillow
 
       - name: Озвучить реплики
         env:
           EPISODE: ${{ inputs.episode }}
         run: python ozvuchka.py
+
+      - name: Собрать видео
+        if: inputs.episode == 'russian_is_easy'
+        run: python video_russian_is_easy.py
+
+      - name: Выложить видео
+        if: inputs.episode == 'russian_is_easy'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-russian_is_easy
+          path: video/
 
       - name: Выложить аудиофайлы
         uses: actions/upload-artifact@v4
