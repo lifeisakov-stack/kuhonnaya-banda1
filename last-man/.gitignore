@@ -1,0 +1,7 @@
+node_modules/
+out/
+stills/
+tts_out/
+public/audio/
+public/music.wav
+public/sfx.wav
