@@ -2,6 +2,15 @@ name: Озвучка Qwen
 
 on:
   workflow_dispatch:
+    inputs:
+      episode:
+        description: "Какую серию озвучить"
+        required: true
+        default: seriya1
+        type: choice
+        options:
+          - seriya1
+          - russian_is_easy
 
 jobs:
   tts:
@@ -26,10 +35,12 @@ jobs:
           pip install qwen-tts soundfile numpy
 
       - name: Озвучить реплики
+        env:
+          EPISODE: ${{ inputs.episode }}
         run: python ozvuchka.py
 
       - name: Выложить аудиофайлы
         uses: actions/upload-artifact@v4
         with:
-          name: ozvuchka-audio
+          name: ozvuchka-audio-${{ inputs.episode }}
           path: audio/
