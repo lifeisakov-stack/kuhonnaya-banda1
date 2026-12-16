@@ -1,3 +1,5 @@
+> ⚠️ Анимация `animatic_9x16.mp4` из этой папки сделана НЕ в стиле канала и не используется. Актуальный выпуск — в репозитории Qwen: `kvantum-kapital/episodes/novyi-god/`.
+
 # Quantum Capital — новогодний шорт «Дед Мороз пришёл без подарков»
 
 Reels / Shorts / TikTok · 9:16 · ~45 сек · RU
