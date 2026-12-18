@@ -1358,6 +1358,335 @@ def kofein():
     build_episode("kuhonnaya_banda_kofein", shots, "А что вас усыпляет быстрее всего?", {2: COL["palych"], 4: COL["palych"]}, end)
 
 
+
+# ================================================================ СЕРИЯ «ПОКА ХОЗЯИН СПИТ» (ночная вечеринка → «Замри!»)
+def thump(vol=0.55):
+    t = np.arange(int(SR * 0.3)) / SR
+    return (np.sin(2 * np.pi * (70 - 25 * t) * t) * np.exp(-t * 14) * vol).astype(np.float32)
+
+
+def steps(n=3, gap=0.42):
+    out = np.zeros(int(SR * (gap * n + 0.4)), np.float32)
+    for i in range(n):
+        c = thump(0.4 + 0.15 * i)
+        st = int(SR * i * gap)
+        out[st:st + len(c)] += c
+    return out
+
+
+def boom():
+    t = np.arange(int(SR * 0.9)) / SR
+    f = 110 * np.exp(-t * 3) + 40
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.5) * 0.6).astype(np.float32)
+
+
+def crunch(n=3, gap=0.16):
+    rs = np.random.RandomState(9)
+    out = np.zeros(int(SR * (gap * n + 0.3)), np.float32)
+    for i in range(n):
+        k = int(SR * 0.09)
+        e = np.exp(-np.linspace(0, 7, k))
+        c = (rs.randn(k) * e * 0.35).astype(np.float32)
+        st = int(SR * i * gap)
+        out[st:st + k] += c
+    return out
+
+
+def record_scratch():
+    t = np.arange(int(SR * 0.35)) / SR
+    f = 900 * np.exp(-t * 6) + 120
+    n = np.random.RandomState(6).randn(len(t)) * 0.25
+    return ((np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4 + n) * np.exp(-t * 4) * 0.45).astype(np.float32)
+
+
+def disco_ball(x, y, t, r=58):
+    s = f'<line x1="{x}" y1="0" x2="{x}" y2="{y-r}" stroke="{OUT}" stroke-width="6"/>'
+    s += f'<circle cx="{x}" cy="{y}" r="{r}" fill="#B8C4CE" stroke="{OUT}" stroke-width="{LW*0.8}"/>'
+    for i in range(-3, 4):
+        yy = y + i * r / 4
+        hw = math.sqrt(max(0, r * r - (yy - y) ** 2))
+        s += f'<line x1="{x-hw:.0f}" y1="{yy:.0f}" x2="{x+hw:.0f}" y2="{yy:.0f}" stroke="#7D8A96" stroke-width="3"/>'
+    for i in range(6):
+        a = (i / 6 + t * 0.35) % 1
+        xx = x + r * math.sin((a - 0.5) * math.pi) * 0.95
+        s += f'<line x1="{xx:.0f}" y1="{y-r*0.95:.0f}" x2="{xx:.0f}" y2="{y+r*0.95:.0f}" stroke="#7D8A96" stroke-width="3"/>'
+    for i in range(4):
+        a = t * 3 + i * 1.7
+        s += sparkle(x + r * 0.6 * math.cos(a), y + r * 0.5 * math.sin(a * 1.3), 12 + 6 * abs(math.sin(a * 2)))
+    return s
+
+
+def disco_light(t, x=540, y=210):
+    s = ""
+    cols = ("#FF4F81", "#FFD43B", "#4FC3F7", "#7CFF6B", "#B388FF")
+    for i in range(5):
+        a = math.sin(t * 1.6 + i * 1.3) * 0.75 + (i - 2) * 0.32
+        ln, wd = 1500, 0.16
+        x1, y1 = x + ln * math.sin(a - wd), y + ln * math.cos(a - wd)
+        x2, y2 = x + ln * math.sin(a + wd), y + ln * math.cos(a + wd)
+        s += f'<polygon points="{x},{y} {x1:.0f},{y1:.0f} {x2:.0f},{y2:.0f}" fill="{cols[i]}" opacity="0.22"/>'
+    return s
+
+
+def host_hand(x, y, rot=0, grab=0.0):
+    """рука хозяина в полосатой пижаме, тянется сверху; (x, y) — кончики пальцев"""
+    g = f'<g transform="translate({x},{y}) rotate({rot})">'
+    g += f'<rect x="-62" y="-1400" width="124" height="1290" rx="40" fill="#5B7FC4" stroke="{OUT}" stroke-width="{LW}"/>'
+    for yy in range(-1360, -140, 70):
+        g += f'<rect x="-54" y="{yy}" width="108" height="26" fill="#9DB8E8"/>'
+    g += f'<rect x="-70" y="-160" width="140" height="44" rx="16" fill="#3F5FA0" stroke="{OUT}" stroke-width="{LW*0.8}"/>'
+    g += f'<ellipse cx="0" cy="-70" rx="74" ry="62" fill="#F2C29B" stroke="{OUT}" stroke-width="{LW}"/>'
+    fl = 70 * (1 - 0.55 * grab)
+    for i, fx in enumerate((-45, -15, 15, 45)):
+        g += f'<rect x="{fx-14}" y="-40" width="28" height="{fl + (8 if i in (1, 2) else 0):.0f}" rx="14" fill="#F2C29B" stroke="{OUT}" stroke-width="{LW*0.7}"/>'
+    g += f'<path d="M62,-80 Q110,-60 {100 - 40*grab:.0f},-10" fill="none" stroke="{OUT}" stroke-width="40" stroke-linecap="round"/>'
+    g += f'<path d="M62,-80 Q110,-60 {100 - 40*grab:.0f},-10" fill="none" stroke="#F2C29B" stroke-width="22" stroke-linecap="round"/>'
+    return g + '</g>'
+
+
+def nochnaya():
+    import anim
+    anim.FX.update({"kipish": 1.06, "tosha": 1.0, "puzya": 1.03, "palych": 0.97, "kapa": 1.0})
+    NAME = "kuhonnaya_banda_poka_hozyain_spit"
+    NIGHT[NAME] = True
+    K_, T_, KA, P_ = 150, 420, 700, 960
+
+    def dance(st, ph, amp=24):
+        return -abs(math.sin(st["t"] * 7.5 + ph)) * amp
+
+    def sway(st, ph, a=7):
+        return math.sin(st["t"] * 7.5 / 2 + ph) * a
+
+    def rot(content, ang, cx, cy):
+        return f'<g transform="rotate({ang:.1f} {cx} {cy})">{content}</g>'
+
+    def party_bg(st, night=True):
+        return kitchen(night) + disco_light(st["t"]) + disco_ball(540, 210, st["t"])
+
+    def flying_toasts(st, t0=0.0, n=4):
+        s = ""
+        for i in range(n):
+            q = (st["t"] - t0 - i * 0.28) / 1.1
+            if 0 <= q <= 1:
+                x = T_ - 40 + (i - 1.5) * 190 * q
+                y = CY - 330 - 700 * q + 760 * q * q
+                s += f'<g transform="rotate({q*540*(1 if i%2 else -1):.0f} {x+40:.0f} {y+70:.0f})">' + toast_slice(x, y, 80, 140) + '</g>'
+        return s
+
+    def foam(cx, cy, st, n=10, spread=220, rise=700, seed=0):
+        s = ""
+        for i in range(n):
+            ph = (st["t"] * 0.8 + i / n) % 1
+            x = cx + math.sin(i * 2.3 + seed) * spread * (0.3 + ph)
+            y = cy - ph * rise
+            r = 16 + (i % 4) * 11
+            s += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="#fff" stroke="#7FB2DB" stroke-width="6" opacity="{min(1, (1 - ph) * 2.5):.2f}"/>'
+        return s
+
+    HAPPY = dict(eyes="happy", brows="arch", mouth="smile")
+
+    def gang(st, k=None, t=None, ka=None, p=None, toast=-150, ksteam=0, kasteam=0):
+        return kipish(K_, CY, k or HAPPY, dance(st, 0), ksteam) + tosha(T_, CY, t or HAPPY, dance(st, 1.2), toast_up=toast) \
+            + kapa(KA, CY, ka or dict(eyes="wink", mouth="lsmile"), dance(st, 2.1), steam=kasteam) + puzya(P_, CY, p or HAPPY, dance(st, 0.6))
+
+    # 1. ХУК: сверхкрупно Кипиш-диджей → отъезд на всю вечеринку
+    def hook(st):
+        t = st["t"]
+        loud = t > 1.25
+        k = talkm(st, dict(eyes="wide" if not loud else "happy", brows="arch", mouth="whistle" if t < 0.2 else "smile"))
+        w = party_bg(st) + gang(st, k=k, ksteam=3 if loud else 0)
+        z = 2.6 - 1.55 * ease((t - 1.15) / 0.5)
+        out = camera(w, K_ + 120 + 300 * ease((t - 1.15) / 0.5), CY - 140, z, ay=1250)
+        if loud:
+            out = f'<g transform="translate({math.sin(t*70)*6*(t<1.6):.1f},0)">' + out + '</g>'
+            out += title("ВЕЧЕРИНКА!", 1720, 120, "#FFD43B", -6, 1 + 0.08 * math.sin(t * 16))
+        else:
+            out += title("КОГДА ХОЗЯИН УСНУЛ…", 1720, 74, "#BFE0F3", -4, 1)
+        return out
+
+    # 2. Тоша стреляет тостами
+    def t_toasts(st):
+        t = st["t"]
+        up = -150 + 260 * ease(t / 0.15) if t < 0.35 else -150
+        w = party_bg(st) + gang(st, t=talkm(st, dict(eyes="wink", brows="smug", mouth="smirk")), toast=up)
+        w += flying_toasts(st, 0.1)
+        return cam(w, T_ + 60, 1.45, st, 0.06)
+
+    # 3. Пузя — пенная вечеринка
+    def p_foam(st):
+        t = st["t"]
+        w = party_bg(st) + gang(st, p=talkm(st, dict(eyes="happy", brows="arch", mouth="smile")))
+        w += foam(P_ - 40, CY - 220, st, 12, 260, 900) + foam(T_ + 120, CY - 200, st, 8, 300, 800, 3)
+        return cam(w, P_ - 140, 1.5, st, 0.06)
+
+    # 4. Капа раздаёт эспрессо: чашки едут по столешнице
+    def ka_espresso(st):
+        t = st["t"]
+        ka = talkm(st, blink(st, dict(eyes="wink", brows="arch", mouth="lsmile")), "lopen")
+        w = party_bg(st) + gang(st, ka=ka, kasteam=3)
+        for i, (tx, d) in enumerate(((K_ + 150, 0.3), (T_ + 150, 0.6), (P_ - 150, 0.9))):
+            q = ease((t - d) / 0.5)
+            x = KA + (tx - KA) * q
+            w += f'<g transform="translate({x:.0f},{CY-4})"><path d="M-30,-60 L30,-60 L25,-6 Q23,0 18,0 L-18,0 Q-23,0 -25,-6 Z" fill="#fff" stroke="{OUT}" stroke-width="5"/>' \
+                 f'<ellipse cx="0" cy="-58" rx="26" ry="6" fill="#6D4C41"/></g>'
+        w += float_hearts(KA, CY - 470, t, 3, 90, 2)
+        return cam(w, KA - 60, 1.4, st, 0.05)
+
+    # 5. Немой: шаги в коридоре — все застыли посреди танца
+    def footsteps(st):
+        t = st["t"]
+        Wd = dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0), sweat=True)
+        w = party_bg(st) + kipish(K_, CY, Wd) + tosha(T_, CY, Wd, toast_up=-150) + kapa(KA, CY, Wd) + puzya(P_, CY, Wd)
+        out = cam(w, 540, 1.0, st, 0.04)
+        for i in range(3):
+            if t > 0.1 + i * 0.42:
+                out += sfx(230 + i * 300, 640 + (i % 2) * 90, "ТОП", "#fff", 74 + i * 16, -10 + i * 8)
+        return out
+
+    # 6. ЩЁЛК — свет! Все «замерли» в нелепых позах
+    FREEZE_K = dict(eyes="closed", brows="none", mouth="line")
+
+    def frozen(st, k_ex=None, t_ex=None, ka_ex=None, p_ex=None, toast_on_k=True):
+        w = kitchen(False)
+        w += rot(kipish(K_, CY, k_ex or dict(eyes="oneopen", brows="none", mouth="line", look=(1, 0))), -12, K_, CY)
+        if toast_on_k:
+            w += rot(toast_slice(K_ - 34, CY - 370, 80, 140), 18, K_, CY - 240)
+        w += rot(tosha(T_, CY, t_ex or FREEZE_K, toast_up=-150), 180, T_, CY - 108)
+        w += kapa(KA, CY, ka_ex or dict(eyes="closed", mouth="lsmile"))
+        w += rot(puzya(KA + 20, CY - 462, p_ex or dict(eyes="closed", mouth="wavy"), s=0.75), 14, KA, CY - 462)
+        return w
+
+    def freeze(st):
+        st["noTint"] = True
+        t = st["t"]
+        out = cam(frozen(st), 540, 1.0, st, 0.03)
+        out += title("ЗАМРИ!", 560, 150, "#FFD43B", -6, 1 + 0.25 * max(0, 1 - t / 0.2))
+        return out
+
+    # 7. Немой: рука хозяина снимает тост с Кипиша и съедает его
+    def hand(st):
+        st["noTint"] = True
+        t = st["t"]
+        tipY = CY - 330
+        if t < 0.6:
+            y = -60 + (tipY + 60) * ease(t / 0.6)
+            grab = 0
+        elif t < 0.85:
+            y, grab = tipY, ease((t - 0.6) / 0.2)
+        else:
+            y, grab = tipY - 1500 * ease((t - 0.85) / 0.7), 1
+        has_toast = t < 0.7
+        w = frozen(st, toast_on_k=has_toast)
+        if not has_toast:
+            w += f'<g transform="translate({K_+40},{y+20})">' + rot(toast_slice(-40, -70, 80, 140), 18, 0, 0) + '</g>'
+        w += host_hand(K_ + 40, y, 0, grab)
+        out = cam(w, 540, 1.0, st, 0.0)
+        if t > 1.35:
+            out += title("ХРУМ!", 620, 140, "#F3D9A4", 6, 1 + 0.06 * math.sin(t * 20))
+        if t > 2.1 - 0.25:
+            out += f'<rect width="{W}" height="{H}" fill="#000" opacity="0.55"/>'
+        return out
+
+    # 8. Свет погас — Кипиш (шёпотом)
+    def k_phew(st):
+        e = talkm(st, dict(eyes="half", brows="worried", mouth="line", sweat=True, look=(1, 0)), "whisper")
+        w = kitchen(True) + rot(kipish(K_, CY, e), -12 + 10 * ease(st["t"] / 0.8), K_, CY) \
+            + rot(tosha(T_, CY, FREEZE_K, toast_up=-150), 180, T_, CY - 108) + kapa(KA, CY, dict(eyes="half", mouth="lsmile")) \
+            + rot(puzya(KA + 20, CY - 462, dict(eyes="half", brows="worried", mouth="wavy"), s=0.75), 14, KA, CY - 462)
+        return cam(w, K_ + 140, 2.0, st, 0.05)
+
+    # 9. Тоша — вверх ногами — «он ничего не заметил»
+    def t_calm(st):
+        e = talkm(st, blink(st, dict(eyes="half", brows="smug", mouth="smirk")), "whisper")
+        w = kitchen(True) + kipish(K_, CY, dict(eyes="half", brows="worried", mouth="line", look=(1, 0))) \
+            + rot(tosha(T_, CY, e, toast_up=-150), 180, T_, CY - 108) + kapa(KA, CY, dict(eyes="half", mouth="lsmile", look=(-1, 0))) \
+            + rot(puzya(KA + 20, CY - 462, dict(eyes="half", mouth="smile", look=(-1, 0)), s=0.75), 14, KA, CY - 462)
+        w += sfx(T_ + 10, CY + 60, "(вверх ногами)", "#BFE0F3", 40, 0)
+        return cam(w, T_ + 40, 1.9, st, 0.05)
+
+    # 10. Палыч — главный твист
+    def pal(st):
+        e = blink(st, dict(eyes="half", brows="arch", mouth="line", look=(-0.6, 0.2)), 4.0)
+        r = floor_room(True) + palych(*FR, talkm(st, e))
+        return camera(r, 540, 700, 1.15 + 0.3 * ease(st["p"]), ay=900)
+
+    # 11. «ЧТО?!» — все подпрыгивают
+    def what(st):
+        t = st["t"]
+        jump = -160 * math.sin(math.pi * min(1, t / 0.5))
+        Wd = dict(eyes="wide", brows="worried", mouth="open", sweat=True)
+        w = kitchen(True) + kipish(K_, CY, Wd, jump, 3) + tosha(T_, CY, Wd, jump * 0.9, toast_up=200) \
+            + kapa(KA, CY, Wd, jump * 0.8) + puzya(P_, CY, Wd, jump * 1.1)
+        out = f'<g transform="translate({math.sin(t*80)*10*(t<0.6):.1f},{math.cos(t*70)*6*(t<0.6):.1f})">' + cam(w, 540, 1.0, st, 0.0) + '</g>'
+        out += title("ЧТО?!", 560, 190, "#E04A3A", -6, 1 + 0.2 * max(0, 1 - t / 0.25))
+        return out
+
+    # 12. Экран телефона: видео «Моя кухня ночью», просмотры летят к миллиону
+    def phone_shot(st):
+        t = st["t"]
+        out = f'<g opacity="0.35">' + cam(kitchen(True), 540, 1.0, st, 0.0) + '</g>'
+        out += f'<rect width="{W}" height="{H}" fill="#0B1030" opacity="0.5"/>'
+        out += phone(540, 1880, 680, 1330, 0, stand=False, screen="#FFFFFF")
+        # превью ролика — мини-кухня с «замершей» бандой
+        cx0, cy0, sw, sh = 540 - 314, 545, 628, 520
+        out += f'<clipPath id="pv"><rect x="{cx0}" y="{cy0}" width="{sw}" height="{sh}" rx="16"/></clipPath>'
+        mini = frozen(st)
+        out += f'<g clip-path="url(#pv)"><g transform="translate({cx0 - 0.62*40},{cy0 - 0.62*1060}) scale(0.62)">{mini}</g>'
+        out += f'<rect x="{cx0}" y="{cy0}" width="{sw}" height="{sh}" fill="#0B1030" opacity="0.25"/></g>'
+        out += f'<circle cx="540" cy="{cy0+sh/2}" r="62" fill="#fff" opacity="0.9" stroke="{OUT}" stroke-width="6"/><polygon points="520,{cy0+sh/2-32} 572,{cy0+sh/2} 520,{cy0+sh/2+32}" fill="{OUT}"/>'
+        out += f'<text x="{cx0+10}" y="{cy0+sh+80}" font-family="{SUBFONT}" font-weight="800" font-size="54" fill="{OUT}">Моя кухня ночью…</text>'
+        views = int(1000000 * ease(min(1, t / 2.0)))
+        out += f'<text x="{cx0+10}" y="{cy0+sh+160}" font-family="{SUBFONT}" font-weight="800" font-size="76" fill="#E04A3A">{views:,}</text>'.replace(",", " ")
+        out += f'<text x="{cx0+10}" y="{cy0+sh+215}" font-family="{SUBFONT}" font-weight="700" font-size="40" fill="#6B7780">просмотров</text>'
+        likes = int(250 * ease(min(1, t / 2.0)))
+        out += heart(cx0 + 60, cy0 + sh + 300, 0.9 + 0.1 * math.sin(t * 9)) + f'<text x="{cx0+120}" y="{cy0+sh+320}" font-family="{SUBFONT}" font-weight="800" font-size="54" fill="{OUT}">{likes}K</text>'
+        if t > 2.0:
+            out += title("1 000 000!", 1700, 120, "#FFD43B", -6, 1 + 0.08 * math.sin(t * 14))
+        return out
+
+    # 13. Капа прихорашивается
+    def ka_pose(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="lkiss"), "lopen")
+        Dd = dict(eyes="half", brows="flat", mouth="line", look=(1, 0))
+        w = kitchen(True) + light_rays(KA, CY - 250, t, 14, 160, 900, "#FFB3C8", 0.3)
+        w += kipish(K_, CY, Dd) + tosha(T_, CY, Dd, toast_up=-150) + kapa(KA, CY, e, bob(st, 6)) + puzya(P_, CY, dict(Dd, look=(-1, 0)))
+        w += float_hearts(KA, CY - 480, t, 4, 110, 5)
+        return cam(w, KA - 40, 1.7, st, 0.06)
+
+    # 14. Кипиш ЗАКИПАЕТ
+    def k_boil(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="frown", vein=True))
+        w = kitchen(True) + kipish(K_, CY, e, bob(st, 14), 5) + tosha(T_, CY, dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)), toast_up=-150) \
+            + kapa(KA, CY, dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0))) + puzya(P_, CY, dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)))
+        sh = math.sin(t * 60) * 9 * (t > 0.5)
+        return f'<g transform="translate({sh:.1f},0)">' + cam(w, K_ + 150, 2.1, st, 0.1) + '</g>'
+
+    # финал: снова вечеринка (зацикливается с началом)
+    def end(st):
+        w = party_bg(st) + gang(st, ksteam=2)
+        return cam(w, 540, 1.0, st, 0.02)
+
+    FX_ = dict(lead=0.1, tail=0.2)
+    shots = [
+        Shot(hook, "L01", "kipish", "Хозяин уснул! ВЕЧЕРИНКА!", lead=0.05, tail=0.35, sfx=[(0.0, whistle(0.5) * 0.6), (1.3, boom())], music="play"),
+        Shot(t_toasts, "L02", "tosha", "Тосты — в зал!", tail=0.55, sfx=[(0.1, boing()), (0.4, pop(700)), (0.7, pop(900))]),
+        Shot(p_foam, "L03", "puzya", "Пенная вечеринка! Уи-и-и!", **FX_, sfx=[(0.2, bubbles_sfx(14, 0.15))]),
+        Shot(ka_espresso, "L04", "kapa", "Эспрессо всем! За счёт заведения!", **FX_, sfx=[(0.3, whoosh()), (0.6, whoosh()), (0.9, whoosh())]),
+        Shot(footsteps, dur=1.45, sfx=[(0.0, record_scratch()), (0.1, steps(3))], music="none"),
+        Shot(freeze, dur=1.5, sfx=[(0.0, click(0.9)), (0.25, crickets(1.25))]),
+        Shot(hand, dur=2.1, sfx=[(0.0, whoosh(0.5)), (0.65, pop(400)), (0.9, whoosh(0.5)), (1.35, crunch()), (2.0, click(0.8))]),
+        Shot(k_phew, "L05", "kipish", "Фух… пронесло.", lead=0.2, tail=0.15),
+        Shot(t_calm, "L06", "tosha", "Спокойно. Он ничего не заметил.", tail=0.25),
+        Shot(pal, "L07", "palych", "Он всё снял. На телефон.", lead=0.25, tail=0.35, music="drama"),
+        Shot(what, "L08", "kipish", "ЧТО?!", lead=0.05, tail=0.35, sfx=[(0.0, bang() * 0.5)]),
+        Shot(phone_shot, "L09", "puzya", "Ой… Мы что, теперь знаменитости?", lead=0.45, tail=0.3, sfx=[(0.0, ding()), (0.2, gliss())], music="play"),
+        Shot(ka_pose, "L10", "kapa", "Мальчики… а я там хорошо получилась?", **FX_, sfx=[(0.0, chime())]),
+        Shot(k_boil, "L11", "kipish", "Всё. Я ЗАКИПАЮ!", lead=0.1, tail=0.4, sfx=[(0.9, whistle(1.2) * 0.9)]),
+    ]
+    build_episode(NAME, shots, "А что ваша кухня делает ночью?", {3: COL["kipish"], 5: COL["kapa"]}, end)
+
 if __name__ == "__main__":
     for e in sys.argv[1:]:
-        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein}[e]()
+        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya}[e]()
