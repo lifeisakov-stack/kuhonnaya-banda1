@@ -2003,6 +2003,284 @@ def gudzilla_ep():
     ]
     build_episode(NAME, shots, "Капа и Гудзилла — пара? Да или нет?", {0: COL["kapa"], 2: COL["gudzilla"]}, end)
 
+
+# ================================================================ СЕРИЯ «ЖЕЛАНИЕ ПОД БОЙ КУРАНТОВ» (Новый год)
+def bong(vol=0.35):
+    t = np.arange(int(SR * 1.6)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((196, 1.0, 1.6), (392, 0.5, 2.2), (523, 0.35, 3.0), (741, 0.25, 4.0), (1047, 0.12, 6.0)))
+    return (s * vol / 2.2).astype(np.float32)
+
+
+def firework_sfx():
+    t = np.arange(int(SR * 1.4)) / SR
+    rs = np.random.RandomState(14)
+    whistle_up = np.sin(2 * np.pi * np.cumsum(800 + 1600 * t / 0.5) / SR) * (t < 0.5) * 0.12
+    crack = rs.randn(len(t)) * np.exp(-np.maximum(0, t - 0.5) * 6) * (t >= 0.5) * 0.5
+    boomlow = np.sin(2 * np.pi * 55 * t) * np.exp(-np.maximum(0, t - 0.5) * 5) * (t >= 0.5) * 0.8
+    return (whistle_up + crack + boomlow).astype(np.float32)
+
+
+def firework(cx, cy, r, color, k=1.0):
+    s = ""
+    for i in range(14):
+        a = i / 14 * 2 * math.pi
+        x1, y1 = cx + r * 0.45 * math.cos(a), cy + r * 0.45 * math.sin(a)
+        x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
+        s += f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="{color}" stroke-width="{7*k:.1f}" stroke-linecap="round" opacity="{min(1,k):.2f}"/>'
+        s += f'<circle cx="{x2:.0f}" cy="{y2:.0f}" r="{6*k:.1f}" fill="#fff" opacity="{min(1,k):.2f}"/>'
+    return s
+
+
+def window_fireworks(t, big=False):
+    """салют в окне (окно 440..690 x 720..945)"""
+    s = '<clipPath id="win"><rect x="440" y="720" width="250" height="225" rx="10"/></clipPath><g clip-path="url(#win)">'
+    for i, (x, y, c, ph) in enumerate(((500, 790, "#FFD43B", 0.0), (620, 820, "#FF4F81", 0.45), (560, 880, "#4FC3F7", 0.8))):
+        q = ((t * (1.6 if big else 0.9)) + ph) % 1
+        s += firework(x, y, 30 + 90 * q * (1.4 if big else 1), c, 1.2 - q)
+    return s + '</g>'
+
+
+def wrapped_garland(cx, base, t, s=1.0):
+    """гирлянда, намотанная на Кипиша"""
+    cols = ("#FF5A4E", "#FFD43B", "#4CD964", "#5AC8FA")
+    g = f'<g transform="translate({cx},{base}) scale({s})">'
+    swags = (((-150, -150), (0, -70), (150, -165)), ((-150, -60), (0, 30), (150, -90)), ((-130, -185), (-20, -230), (90, -200)))
+    k = 0
+    for (p0, pc, p1) in swags:
+        g += f'<path d="M{p0[0]},{p0[1]} Q{pc[0]},{pc[1]} {p1[0]},{p1[1]}" fill="none" stroke="#1F5F2A" stroke-width="9"/>'
+        for i in range(1, 6):
+            u = i / 6
+            x = (1-u)**2*p0[0] + 2*u*(1-u)*pc[0] + u*u*p1[0]
+            y = (1-u)**2*p0[1] + 2*u*(1-u)*pc[1] + u*u*p1[1]
+            c = cols[k % 4]
+            on = (int(t * 4) + k) % 3 != 0
+            if on:
+                g += f'<circle cx="{x:.0f}" cy="{y+12:.0f}" r="22" fill="{c}" opacity="0.4"/>'
+            g += f'<ellipse cx="{x:.0f}" cy="{y+12:.0f}" rx="9" ry="13" fill="{c if on else "#8A8A8A"}" stroke="{OUT}" stroke-width="4"/>'
+            k += 1
+    return g + '</g>'
+
+
+def big_clock(cx, cy, r, minute, t):
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r+18}" fill="#C98A59" stroke="{OUT}" stroke-width="{LW}"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFF8E7" stroke="{OUT}" stroke-width="{LW}"/>'
+    for i in range(12):
+        a = i / 12 * 2 * math.pi
+        s += f'<line x1="{cx + r*0.82*math.sin(a):.0f}" y1="{cy - r*0.82*math.cos(a):.0f}" x2="{cx + r*0.94*math.sin(a):.0f}" y2="{cy - r*0.94*math.cos(a):.0f}" stroke="{OUT}" stroke-width="{12 if i % 3 == 0 else 6}" stroke-linecap="round"/>'
+    s += f'<text x="{cx}" y="{cy - r*0.55:.0f}" font-family="{SUBFONT}" font-weight="800" font-size="{r*0.28:.0f}" text-anchor="middle" fill="{OUT}">12</text>'
+    ha = (11 + minute / 60) / 12 * 2 * math.pi
+    ma = minute / 60 * 2 * math.pi
+    s += f'<line x1="{cx}" y1="{cy}" x2="{cx + r*0.5*math.sin(ha):.0f}" y2="{cy - r*0.5*math.cos(ha):.0f}" stroke="{OUT}" stroke-width="22" stroke-linecap="round"/>'
+    s += f'<line x1="{cx}" y1="{cy}" x2="{cx + r*0.78*math.sin(ma):.0f}" y2="{cy - r*0.78*math.cos(ma):.0f}" stroke="#E04A3A" stroke-width="14" stroke-linecap="round"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="20" fill="{OUT}"/>'
+    return s
+
+
+def thought(x, y, w, h, content=""):
+    s = f'<circle cx="{x - w*0.35:.0f}" cy="{y + h*0.75:.0f}" r="14" fill="#fff" stroke="{OUT}" stroke-width="5"/>'
+    s += f'<circle cx="{x - w*0.25:.0f}" cy="{y + h*0.58:.0f}" r="22" fill="#fff" stroke="{OUT}" stroke-width="5"/>'
+    s += f'<ellipse cx="{x}" cy="{y}" rx="{w/2}" ry="{h/2}" fill="#fff" stroke="{OUT}" stroke-width="{LW*0.8}"/>'
+    return s + content
+
+
+def novyi_god():
+    import anim
+    anim.FX.update({"kipish": 1.06, "tosha": 1.0, "puzya": 1.03, "palych": 0.97, "kapa": 1.0})
+    NAME = "kuhonnaya_banda_novyi_god"
+    NIGHT[NAME] = True
+    K_, T_, KA, P_ = 150, 420, 700, 960
+    GB = CY + 95
+    N = dict(eyes="open", mouth="smile")
+
+    def bg(st, fw=False, big=False):
+        w = kitchen(True) + snow_window(st["t"]) + garland(st["t"], 600)
+        if fw:
+            w += window_fireworks(st["t"], big)
+        return w
+
+    def kip(ex, dy=0, steam=0, t=0.0):
+        return kipish(K_, CY, ex, dy, steam) + wrapped_garland(K_, CY + dy, t) + santa_hat(K_ + 10, CY - 190 + dy, 0.55, 14)
+
+    def others(t_=N, ka=N, p=N, tdy=0, kady=0, pdy=0, toast=-150):
+        return tosha(T_, CY, t_, tdy, toast_up=toast) + kapa(KA, CY, ka, kady) + puzya(P_, CY, p, pdy)
+
+    def bom_title(st, n):
+        t = st["t"]
+        k = 1 + 0.35 * max(0, 1 - t / 0.18)
+        return title(f"БОМ! {n}", 1720, 110, "#FFD43B", -5, k) if t < 1.0 else ""
+
+    def small_clock(n):
+        return big_clock(960, 560, 70, 60, 0) + sfx(960, 690, f"{n}/12", "#FFD43B", 40, 0)
+
+    # 1. ХУК: Кипиш-ёлка
+    def hook(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="frown", vein=True))
+        w = bg(st) + kip(e, bob(st, 10), 2, t) + others(dict(eyes="happy", mouth="smile"), dict(eyes="wink", mouth="lsmile"), dict(eyes="happy", mouth="smile"))
+        z = 2.4 - 0.5 * ease(t / 2.0)
+        out = camera(w, K_ + 120, CY - 150, z, ay=1200)
+        out += title("КИПИШ-ЁЛКА", 1720, 100, "#4CD964", -5, 1 + 0.05 * math.sin(t * 8))
+        return out
+
+    # 2. Капа хихикает
+    def ka_giggle(st):
+        t = st["t"]
+        ka = talkm(st, dict(eyes="happy", brows="arch", mouth="lsmile"), "lopen")
+        w = bg(st) + kip(dict(eyes="half", brows="angry", mouth="frown", look=(1, 0)), 0, 1, t) + others(dict(eyes="happy", mouth="smile"), ka, dict(eyes="happy", mouth="smile"), kady=bob(st, 8))
+        return cam(w, (K_ + KA) / 2, 1.35, st, 0.05)
+
+    # 3. Тоша: куранты! — крупно часы
+    def t_clock(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="wide", brows="arch", mouth="open", look=(1, -1)))
+        w = bg(st) + kip(dict(eyes="wide", brows="arch", mouth="o", look=(1, -1)), 0, 0, t) + others(e, dict(eyes="wide", mouth="o", look=(-1, -1)), dict(eyes="wide", mouth="o", look=(-1, -1)), tdy=bob(st, 8))
+        out = cam(w, T_ + 80, 1.3, st, 0.04)
+        m = 59 + min(1, max(0, (t - 0.4) / 1.6))
+        out += f'<rect x="0" y="380" width="{W}" height="700" fill="#0B1030" opacity="0.35"/>' + big_clock(540, 740, 240, m, t)
+        out += title("23:59", 1180, 110, "#FFD43B", -4, 1)
+        return out
+
+    # 4. БОМ 1 — Пузя мечтает о сковородке без неё
+    def p_wish(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="happy", brows="arch", mouth="smile"))
+        w = bg(st) + kip(dict(eyes="open", mouth="line", look=(1, 0)), 0, 0, t) + others(dict(eyes="open", mouth="line", look=(1, 0)), dict(eyes="open", mouth="lsmile", look=(1, 0)), e, pdy=bob(st, 8))
+        pan = f'<ellipse cx="{P_-150}" cy="{CY-560}" rx="90" ry="60" fill="#2F3438" stroke="{OUT}" stroke-width="8"/><rect x="{P_-70}" y="{CY-572}" width="120" height="24" rx="10" fill="#6D4C41" stroke="{OUT}" stroke-width="6"/>'
+        pan += sparkle(P_ - 190, CY - 590, 22 + 5 * math.sin(t * 9)) + sparkle(P_ - 110, CY - 540, 16)
+        pan += f'<g transform="translate({P_-60},{CY-610}) rotate(-20)"><rect x="-30" y="-20" width="60" height="40" fill="#F4D154" stroke="{OUT}" stroke-width="5"/><line x1="-40" y1="-30" x2="40" y2="30" stroke="#E04A3A" stroke-width="10" stroke-linecap="round"/><line x1="40" y1="-30" x2="-40" y2="30" stroke="#E04A3A" stroke-width="10" stroke-linecap="round"/></g>'
+        w += thought(P_ - 130, CY - 570, 300, 200, pan)
+        return cam(w, P_ - 160, 1.6, st, 0.05) + small_clock(1) + bom_title(st, 1)
+
+    # 5. БОМ 2 — Тоша не хочет подгорать (из него выскакивает подгорелый тост с дымом)
+    def t_wish(st):
+        t = st["t"]
+        e = talkm(st, blink(st, dict(eyes="half", brows="worried", mouth="frown")))
+        up = 120 * ease((t - 0.3) / 0.25)
+        w = bg(st) + kip(dict(eyes="open", mouth="line", look=(1, 0)), 0, 0, t)
+        w += toast_slice(T_ - 92, CY - 355 - up, 80, 160, burnt=True) + toast_slice(T_ + 8, CY - 355 - up, 80, 160, burnt=True)
+        w += tosha(T_, CY, e, bob(st, 5), toast_up=-150) + kapa(KA, CY, dict(eyes="open", mouth="o", look=(-1, 0))) + puzya(P_, CY, dict(eyes="open", mouth="o", look=(-1, 0)))
+        for i in range(4):
+            ph = (t * 0.8 + i / 4) % 1
+            w += f'<circle cx="{T_ - 20 + 40*math.sin(i*2 + t*2):.0f}" cy="{CY - 400 - up - ph*300:.0f}" r="{20 + ph*40:.0f}" fill="#5B5F66" opacity="{(1-ph)*0.7:.2f}"/>'
+        return cam(w, T_ + 20, 1.75, st, 0.05) + small_clock(2) + bom_title(st, 2)
+
+    # 6. БОМ 3 — Капа хочет поцелуй, сердечки летят к Кипишу, он краснеет и парит
+    def ka_wish(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="lkiss"), "lopen")
+        k = dict(eyes="wide", brows="worried", mouth="wavy", look=(1, 0))
+        w = bg(st) + kip(k, 0, int(2 + 4 * ease((t - 1.0) / 1.0)), t) + others(dict(eyes="half", brows="smug", mouth="smirk", look=(-1, 0)), e, dict(eyes="happy", mouth="smile", look=(-1, 0)), kady=bob(st, 6))
+        for i in range(4):
+            q = ((t * 0.7) + i / 4) % 1
+            x = KA - (KA - K_) * q
+            y = CY - 380 - 120 * math.sin(math.pi * q)
+            w += heart(x, y, 0.55 + 0.2 * math.sin(t * 8 + i))
+        if t > 1.0:
+            w += f'<ellipse cx="{K_-55}" cy="{CY-80}" rx="38" ry="20" fill="#FF7A9C" opacity="0.8"/><ellipse cx="{K_+55}" cy="{CY-80}" rx="38" ry="20" fill="#FF7A9C" opacity="0.8"/>'
+        return cam(w, (K_ + KA) / 2, 1.35, st, 0.05) + small_clock(3) + bom_title(st, 3)
+
+    # 7. БОМ 4 — Кипиш хочет тишины
+    def k_wish(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="closed", brows="arch", mouth="smile"))
+        w = bg(st) + kip(e, 0, 0, t) + others(dict(eyes="open", mouth="line", look=(-1, 0)), dict(eyes="heart", mouth="lsmile", look=(-1, 0)), dict(eyes="open", mouth="line", look=(-1, 0)))
+        w += thought(K_ + 230, CY - 560, 260, 150, sfx(K_ + 230, CY - 545, "тссс…", "#BFE0F3", 52, 0))
+        return cam(w, K_ + 170, 1.8, st, 0.05) + small_clock(4) + bom_title(st, 4)
+
+    # 8. Немой: БАБАХ! — салют
+    def boom_shot(st):
+        t = st["t"]
+        J = dict(eyes="wide", brows="worried", mouth="open", sweat=True)
+        jump = -150 * math.sin(math.pi * min(1, t / 0.5))
+        w = bg(st, True, True) + kipish(K_, CY, J, jump, 4) + wrapped_garland(K_, CY + jump, t) + santa_hat(K_ + 10, CY - 190 + jump - 60 * min(1, t / 0.3), 0.55, 14 + 40 * t)
+        w += tosha(T_, CY, J, jump * 0.8, toast_up=200) + kapa(KA, CY, J, jump * 0.9) + puzya(P_, CY, J, jump * 1.1)
+        out = f'<g transform="translate({math.sin(t*80)*10*(t<0.6):.1f},{math.cos(t*70)*7*(t<0.6):.1f})">' + cam(w, 540, 1.0, st, 0.0) + '</g>'
+        if t < 0.15:
+            out += f'<rect width="{W}" height="{H}" fill="#FFF3A0" opacity="{0.7*(1 - t/0.15):.2f}"/>'
+        out += title("БАБАХ!", 560, 180, "#FF4F81", -6, 1 + 0.25 * max(0, 1 - t / 0.25))
+        return out
+
+    # 9. Кипиш ЗАКИПАЕТ (салют продолжается)
+    def k_boil(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="frown", vein=True))
+        w = bg(st, True) + kipish(K_, CY, e, bob(st, 14), 5) + wrapped_garland(K_, CY + bob(st, 14), t)
+        w += others(dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)), dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)), dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)))
+        sh = math.sin(t * 60) * 9 * (t > 0.5)
+        return f'<g transform="translate({sh:.1f},0)">' + cam(w, K_ + 150, 2.0, st, 0.1) + '</g>'
+
+    # 10. Немой: рука хозяина ставит подарок; подарок шевелится — ТУК-ТУК
+    def gift_box(x, base, t, shake_=0.0):
+        a = math.sin(t * 40) * 6 * shake_
+        g = f'<g transform="rotate({a:.1f} {x} {base}) translate({x},{base}) scale(1.45) translate({-x},{-base})">' + gift(x, base, 220, 200, "#2E7D32", "#E04A3A")
+        g += f'<g transform="translate({x+70},{base-120}) rotate(10)"><rect x="-75" y="-30" width="150" height="60" rx="8" fill="#FFF8E7" stroke="{OUT}" stroke-width="4"/>'
+        g += f'<text x="0" y="-5" font-family="{SUBFONT}" font-weight="800" font-size="19" text-anchor="middle" fill="#E04A3A">НЕ ОТКРЫВАТЬ</text>'
+        g += f'<text x="0" y="20" font-family="{SUBFONT}" font-weight="800" font-size="19" text-anchor="middle" fill="#E04A3A">ДО УТРА!</text></g>'
+        return g + '</g>'
+
+    def gift_shot(st):
+        t = st["t"]
+        st["noTint"] = False
+        Q = dict(eyes="wide", brows="arch", mouth="o", look=(0, 1))
+        if t < 0.8:
+            gy = -200 + (GB + 200) * ease(t / 0.8)
+        else:
+            gy = GB
+        hy = gy - 200 - (1400 * ease((t - 1.0) / 0.6) if t > 1.0 else 0)
+        w = bg(st, True) + kip(Q, 0, 0, t) + others(Q, Q, Q)
+        w += gift_box(540, gy, t, 1.0 if t > 1.6 else 0)
+        w += host_hand(540, hy, 0, 0.0 if t > 0.85 else 1.0)
+        out = cam(w, 540, 1.0, st, 0.0)
+        if t > 1.6:
+            out += title("ТУК-ТУК!", 560, 120, "#FFD43B", -6, 1 + 0.08 * math.sin(t * 20))
+        return out
+
+    # 11. Палыч в колпаке
+    def pal(st):
+        e = blink(st, dict(eyes="half", brows="arch", mouth="smirk", look=(-0.6, 0.2)), 4.0)
+        r = floor_room(True) + palych(*FR, talkm(st, e)) + santa_hat(FR[0] + 330, FR[1] + 20, 1.3, 12)
+        r += garland(st["t"], 140)
+        return camera(r, 540, 700, 1.1 + 0.25 * ease(st["p"]), ay=900)
+
+    # 12. «НОВЕНЬКИЙ?!»
+    def what(st):
+        t = st["t"]
+        jump = -150 * math.sin(math.pi * min(1, t / 0.5))
+        J = dict(eyes="wide", brows="worried", mouth="open", sweat=True)
+        w = bg(st, True) + kipish(K_, CY, J, jump, 3) + wrapped_garland(K_, CY + jump, t) + tosha(T_, CY, J, jump * 0.9, toast_up=200) \
+            + kapa(KA, CY, dict(eyes="heart", brows="arch", mouth="lopen"), jump * 0.8) + puzya(P_, CY, J, jump * 1.1)
+        w += gift_box(540, GB, t, 1.0)
+        out = f'<g transform="translate({math.sin(t*80)*10*(t<0.6):.1f},{math.cos(t*70)*6*(t<0.6):.1f})">' + cam(w, 540, 1.0, st, 0.0) + '</g>'
+        out += title("НОВЕНЬКИЙ?!", 560, 140, "#FFD43B", -6, 1 + 0.2 * max(0, 1 - t / 0.25))
+        return out
+
+    def end(st):
+        t = st["t"]
+        Q = dict(eyes="wide", brows="arch", mouth="o", look=(0, 1))
+        w = bg(st, True) + kip(Q, 0, 0, t) + others(Q, dict(eyes="heart", mouth="lsmile", look=(0, 1)), Q)
+        w += gift_box(540, GB, t, 1.0 if (t % 1.2) < 0.5 else 0)
+        w += sfx(380, GB - 560, "?", "#FFD43B", 130, -10) + sfx(560, GB - 620, "?", "#FFD43B", 150, 6) + sfx(740, GB - 560, "?", "#FFD43B", 110, 14)
+        return cam(w, 540, 1.0, st, 0.02)
+
+    FX_ = dict(lead=0.1, tail=0.2)
+    shots = [
+        Shot(hook, "N01", "kipish", "Кто. Меня. Нарядил?!", lead=0.05, tail=0.3, sfx=[(0.0, bells(1.0, 0.15))], music="play"),
+        Shot(ka_giggle, "N02", "kapa", "Ты наша ёлочка, Кипиш!", **FX_),
+        Shot(t_clock, "N03", "tosha", "Тихо! Куранты! Загадываем желания!", lead=0.1, tail=0.5, sfx=[(0.0, tick()), (0.5, tick()), (1.0, tick()), (1.5, tick())], music="none"),
+        Shot(p_wish, "N04", "puzya", "Хочу, чтобы сковородку мыли без меня!", lead=0.45, tail=0.2, sfx=[(0.0, bong())], music="romance"),
+        Shot(t_wish, "N05", "tosha", "Хочу… никогда не подгорать.", lead=0.45, tail=0.2, sfx=[(0.0, bong()), (0.3, pop(500))]),
+        Shot(ka_wish, "N06", "kapa", "А я хочу… поцелуй!", lead=0.45, tail=0.4, sfx=[(0.0, bong()), (1.2, whistle(0.8) * 0.4)]),
+        Shot(k_wish, "N07", "kipish", "А я хочу… просто тишины.", lead=0.45, tail=0.15, sfx=[(0.0, bong())]),
+        Shot(boom_shot, dur=1.6, sfx=[(0.0, firework_sfx()[int(SR*0.5):]), (0.0, boom()), (0.6, firework_sfx()[int(SR*0.4):] * 0.6)], music="none"),
+        Shot(k_boil, "G09", "kipish", "Всё. Я ЗАКИПАЮ!", lead=0.05, tail=0.35, sfx=[(0.8, whistle(1.2) * 0.9), (0.3, firework_sfx() * 0.4)], music="play"),
+        Shot(gift_shot, dur=2.6, sfx=[(0.0, whoosh(0.5)), (0.8, thump(0.5)), (1.0, whoosh(0.5)), (1.6, thump(0.4)), (1.9, thump(0.4)), (2.2, thump(0.45))], music="none"),
+        Shot(pal, "N08", "palych", "С Новым годом. Кажется… у нас новенький.", lead=0.25, tail=0.35, sfx=[(0.0, bells(0.8, 0.1))], music="drama"),
+        Shot(what, "N09", "kipish", "НОВЕНЬКИЙ?!", lead=0.05, tail=0.4, sfx=[(0.0, bang() * 0.5), (0.5, thump(0.4))]),
+    ]
+    COL["all"] = "#1e1e1e"
+    shots[-1].who = "kipish"
+    build_episode(NAME, shots, "Кто в коробке? Ваши версии!", {0: COL["kapa"], 2: COL["tosha"]}, end)
+
 if __name__ == "__main__":
     for e in sys.argv[1:]:
-        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep}[e]()
+        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep, "novyi_god": novyi_god}[e]()
