@@ -2281,6 +2281,259 @@ def novyi_god():
     shots[-1].who = "kipish"
     build_episode(NAME, shots, "Кто в коробке? Ваши версии!", {0: COL["kapa"], 2: COL["tosha"]}, end)
 
+
+# ================================================================ СЕРИЯ «КТО В КОРОБКЕ?» (аэрогриль Гриша)
+COL["grisha"] = "#E67E22"
+
+
+def grisha(cx, base, ex, dy=0, s=1.0, shades=True, glow=1.0, t=0.0, tiny=False, shake=0.0):
+    """Аэрогриль Гриша: графитовый корпус, серебристая панель-лицо, дисплей «200°», круглое окно с оранжевым жаром.
+    shades — чёрные очки «крутого парня»; tiny — без очков крошечные испуганные глазки."""
+    sx = math.sin(t * 70) * 5 * shake
+    g = f'<g transform="translate({cx + sx:.1f},{base + dy}) scale({s})">'
+    g += f'<ellipse cx="0" cy="6" rx="160" ry="18" fill="#000" opacity="0.2"/>'
+    for fx in (-100, 100):
+        g += f'<rect x="{fx-22}" y="-14" width="44" height="20" rx="8" fill="#1e1e1e"/>'
+    g += f'<rect x="-150" y="-420" width="300" height="410" rx="80" fill="#3D4148" stroke="{OUT}" stroke-width="{LW}"/>'
+    g += f'<path d="M-120,-380 Q-128,-250 -122,-120" fill="none" stroke="#6B7079" stroke-width="14" stroke-linecap="round"/>'
+    # дисплей сверху
+    g += f'<rect x="-62" y="-408" width="124" height="42" rx="10" fill="#151719" stroke="{OUT}" stroke-width="5"/>'
+    g += f'<text x="0" y="-376" font-family="{SUBFONT}" font-weight="800" font-size="30" text-anchor="middle" fill="#FF9F43">200°</text>'
+    # панель-лицо
+    g += f'<rect x="-112" y="-358" width="224" height="140" rx="34" fill="#D5DAE0" stroke="{OUT}" stroke-width="{LW*0.7}"/>'
+    if tiny:
+        e2 = dict(ex)
+        g += face(0, -292, 10, 34, e2, "#D5DAE0", mw=30, mdy=34, blush_dx=70)
+    else:
+        g += face(0, -295, 22, 44, ex, "#D5DAE0", mw=54, mdy=46, blush_dx=80)
+    if shades:
+        for ex_ in (-44, 44):
+            g += f'<rect x="{ex_-40}" y="-322" width="80" height="50" rx="16" fill="#111" stroke="{OUT}" stroke-width="5"/>'
+            g += f'<line x1="{ex_-24}" y1="-310" x2="{ex_-6}" y2="-292" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>'
+        g += f'<path d="M-6,-305 Q0,-312 6,-305" fill="none" stroke="#111" stroke-width="7"/>'
+        g += f'<line x1="-84" y1="-305" x2="-112" y2="-300" stroke="#111" stroke-width="7"/><line x1="84" y1="-305" x2="112" y2="-300" stroke="#111" stroke-width="7"/>'
+    # окно с жаром
+    g += f'<circle cx="0" cy="-112" r="88" fill="#2A1A10" stroke="{OUT}" stroke-width="{LW}"/>'
+    g += f'<circle cx="0" cy="-112" r="70" fill="#FF8C2B" opacity="{0.55*glow:.2f}"/><circle cx="0" cy="-112" r="40" fill="#FFC371" opacity="{0.5*glow:.2f}"/>'
+    for k in (-40, -15, 10, 35):
+        g += f'<line x1="-60" y1="{-112+k}" x2="60" y2="{-112+k}" stroke="#7A4A22" stroke-width="4" opacity="0.8"/>'
+    g += f'<path d="M-50,-160 Q-30,-185 0,-188" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.6"/>'
+    # ручка-регулятор
+    g += f'<circle cx="118" cy="-60" r="18" fill="#6B7079" stroke="{OUT}" stroke-width="5"/>'
+    return g + '</g>'
+
+
+def gift_box2(x, base, t, shake_=0.0, open_=False, lid_fly=0.0, sc=1.45):
+    if not open_:
+        sc = 1.05
+    a = math.sin(t * 40) * 6 * shake_
+    g = f'<g transform="rotate({a:.1f} {x} {base}) translate({x},{base}) scale({sc}) translate({-x},{-base})">'
+    if not open_:
+        g += gift(x, base, 220, 200, "#2E7D32", "#E04A3A")
+        g += f'<g transform="translate({x+70},{base-120}) rotate(10)"><rect x="-75" y="-30" width="150" height="60" rx="8" fill="#FFF8E7" stroke="{OUT}" stroke-width="4"/>'
+        g += f'<text x="0" y="-5" font-family="{SUBFONT}" font-weight="800" font-size="19" text-anchor="middle" fill="#E04A3A">НЕ ОТКРЫВАТЬ</text>'
+        g += f'<text x="0" y="20" font-family="{SUBFONT}" font-weight="800" font-size="19" text-anchor="middle" fill="#E04A3A">ДО УТРА!</text></g>'
+    else:
+        g += f'<rect x="{x-110}" y="{base-120}" width="220" height="120" rx="8" fill="#2E7D32" stroke="{OUT}" stroke-width="{LW*0.8}"/>'
+        g += f'<rect x="{x-12}" y="{base-120}" width="24" height="120" fill="#E04A3A" stroke="{OUT}" stroke-width="4"/>'
+    g += '</g>'
+    if lid_fly > 0:
+        lx, ly = x + 200 * lid_fly, base - 330 - 900 * lid_fly + 900 * lid_fly * lid_fly
+        g += f'<g transform="rotate({lid_fly*500:.0f} {lx} {ly})"><rect x="{lx-170}" y="{ly-20}" width="340" height="40" rx="8" fill="#2E7D32" stroke="{OUT}" stroke-width="{LW*0.8}"/>'
+        g += f'<rect x="{lx-17}" y="{ly-20}" width="34" height="40" fill="#E04A3A" stroke="{OUT}" stroke-width="4"/></g>'
+    return g
+
+
+def cat_head(x, y, s=1.0):
+    g = f'<g transform="translate({x},{y}) scale({s})">'
+    g += f'<path d="M-60,-20 L-55,-80 L-20,-50 Z M60,-20 L55,-80 L20,-50 Z" fill="#F5A623" stroke="{OUT}" stroke-width="6" stroke-linejoin="round"/>'
+    g += f'<circle cx="0" cy="0" r="62" fill="#F5A623" stroke="{OUT}" stroke-width="6"/>'
+    g += f'<circle cx="-22" cy="-8" r="8" fill="{OUT}"/><circle cx="22" cy="-8" r="8" fill="{OUT}"/><path d="M-8,12 L8,12 L0,22 Z" fill="#E8344E"/>'
+    for sy_ in (-1, 1):
+        g += f'<line x1="-30" y1="{20+sy_*6}" x2="-80" y2="{16+sy_*16}" stroke="{OUT}" stroke-width="4"/><line x1="30" y1="{20+sy_*6}" x2="80" y2="{16+sy_*16}" stroke="{OUT}" stroke-width="4"/>'
+    return g + '</g>'
+
+
+def kto_v_korobke():
+    import anim
+    anim.FX.update({"kipish": 1.06, "tosha": 1.0, "puzya": 1.03, "palych": 0.97, "kapa": 1.0, "grisha": 0.98})
+    NAME = "kuhonnaya_banda_kto_v_korobke"
+    K_, T_, KA, P_ = 150, 420, 700, 960
+    GB = CY + 95
+    Q = dict(eyes="wide", brows="arch", mouth="o", look=(0, 1))
+
+    def bg(st):
+        return kitchen(False) + garland(st["t"], 600)
+
+    def gang(k=Q, t_=Q, ka=Q, p=Q, kdy=0, tdy=0, kady=0, pdy=0, kst=0, toast=-150):
+        return kipish(K_, CY, k, kdy, kst) + tosha(T_, CY, t_, tdy, toast_up=toast) + kapa(KA, CY, ka, kady) + puzya(P_, CY, p, pdy)
+
+    def smoke(cx, cy, t, k=1.0, n=9):
+        s = ""
+        for i in range(n):
+            a = i / n * 2 * math.pi
+            r = (60 + 220 * k) * (0.6 + 0.4 * math.sin(i * 1.7))
+            s += f'<circle cx="{cx + r*math.cos(a):.0f}" cy="{cy + r*math.sin(a)*0.6 - 60*k:.0f}" r="{110 + 90*k:.0f}" fill="#ECEFF1" stroke="#B0BEC5" stroke-width="6" opacity="{max(0, 1.1 - k*0.9):.2f}"/>'
+        return s
+
+    # 1. ХУК: коробка ходит ходуном
+    def hook(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="wide", brows="arch", mouth="smile"))
+        w = bg(st) + gang(k=e, kdy=bob(st, 12)) + gift_box2(540, GB, t, 1.0)
+        out = cam(w, 540, 1.05, st, 0.05)
+        out += sfx(540 + 240 * math.sin(t * 7), 1180, "ТУК!", "#fff", 70, -10) if (t * 3) % 1 < 0.5 else ""
+        out += title("КТО В КОРОБКЕ?", 1720, 100, "#FFD43B", -5, 1 + 0.05 * math.sin(t * 10))
+        return out
+
+    # 2. Тоша боится конкурента
+    def t_nerv(st):
+        e = talkm(st, blink(st, dict(eyes="half", brows="worried", mouth="wavy", sweat=True, look=(1, 1))))
+        w = bg(st) + gang(t_=e, tdy=bob(st, 6)) + gift_box2(540, GB, st["t"], 0.6)
+        w += thought(T_ + 40, CY - 580, 240, 160, tosha(T_ + 40, CY - 530, dict(eyes="happy", mouth="smile"), s=0.33) + sfx(T_ + 110, CY - 610, "NEW", "#E04A3A", 34, 10))
+        return cam(w, T_ + 70, 1.7, st, 0.05)
+
+    # 3. Пузя мечтает о котике
+    def p_cat(st):
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="smile"))
+        w = bg(st) + gang(p=e, pdy=bob(st, 10)) + gift_box2(540, GB, st["t"], 0.6)
+        w += thought(P_ - 120, CY - 580, 240, 190, cat_head(P_ - 120, CY - 580, 0.95))
+        return cam(w, P_ - 160, 1.6, st, 0.05)
+
+    # 4. Капа: хоть бы симпатичный
+    def ka_dream(st):
+        e = talkm(st, dict(eyes="closed", brows="arch", mouth="lsmile"), "lopen")
+        w = bg(st) + gang(ka=e, kady=bob(st, 6)) + gift_box2(540, GB, st["t"], 0.6) + float_hearts(KA, CY - 480, st["t"], 3, 90, 3)
+        return cam(w, KA - 60, 1.7, st, 0.05)
+
+    # 5. Немой: ПФФФ! — крышка улетает, дым, в дыму горит окошко
+    def burst(st):
+        t = st["t"]
+        opened = t > 0.5
+        w = bg(st) + gang(dict(Q, mouth="open", sweat=True), dict(Q, mouth="open", sweat=True), dict(Q, mouth="open"), dict(Q, mouth="open"))
+        if opened:
+            w += gift_box2(540, GB, t, 0.0, True, min(1, (t - 0.5) / 0.8))
+            w += smoke(540, GB - 320, t, ease((t - 0.5) / 0.6))
+            gl = 0.5 + 0.5 * math.sin(t * 12)
+            w += f'<circle cx="540" cy="{GB-280}" r="70" fill="#FF8C2B" opacity="{0.5*gl:.2f}"/><circle cx="510" cy="{GB-420}" r="12" fill="#FF8C2B"/><circle cx="570" cy="{GB-420}" r="12" fill="#FF8C2B"/>'
+        else:
+            w += gift_box2(540, GB, t, 2.0)
+        out = f'<g transform="translate({math.sin(t*70)*8*(0.4<t<0.9):.1f},0)">' + cam(w, 540, 1.0, st, 0.0) + '</g>'
+        if opened:
+            out += title("ПФФФ!", 560, 170, "#ECEFF1", -6, 1 + 0.25 * max(0, 1 - (t - 0.5) / 0.2))
+        return out
+
+    # 6. Гриша — крутой выход
+    def g_intro(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="smug", mouth="smirk"))
+        w = bg(st) + light_rays(540, GB - 260, t, 16, 200, 1100, "#FFD08A", 0.35)
+        w += gang(dict(Q, mouth="open"), dict(Q, sweat=True), dict(eyes="wide", brows="arch", mouth="o", look=(-1, 1)), dict(Q, mouth="open"))
+        w += gift_box2(540, GB, t, 0.0, True)
+        w += grisha(540, GB - 40, e, -60 * ease(t / 0.4), 0.9, True, 1.0, t)
+        w += smoke(540, GB - 320, t, 1.0 + 0.3 * t)
+        out = cam(w, 540, 1.35 + 0.2 * ease(st["p"]), st, 0.0)
+        out += title("НОВЕНЬКИЙ: ГРИША", 1740, 80, "#FF9F43", -4, 1)
+        return out
+
+    # 7. Капа — «а он горячий», Кипиш ревнует
+    def ka_hot(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="lkiss"), "lopen")
+        k = dict(eyes="half", brows="angry", mouth="frown", vein=True, look=(1, 0))
+        w = bg(st) + gang(k=k, ka=e, kst=2, kady=bob(st, 6), t_=dict(Q, look=(1, 0)), p=dict(eyes="happy", mouth="smile", look=(-1, 0)))
+        w += gift_box2(540, GB, t, 0.0, True) + grisha(540, GB - 40, dict(eyes="open", brows="smug", mouth="smirk"), -60, 0.9, True, 1.0, t)
+        w += float_hearts(KA - 60, CY - 460, t, 4, 120, 4)
+        return cam(w, 470, 1.3, st, 0.05)
+
+    # 8. Гриша делает идеальный тост за 3 секунды
+    def g_toast(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="smug", mouth="smirk"))
+        w = bg(st) + gang(dict(Q, look=(1, 1)), dict(eyes="wide", brows="worried", mouth="o", look=(1, 1), sweat=True), dict(eyes="heart", mouth="lsmile", look=(-1, 1)), dict(Q, look=(-1, 1)))
+        w += gift_box2(540, GB, t, 0.0, True) + grisha(540, GB - 40, e, -60, 0.9, True, 1.0 + 0.5 * math.sin(t * 10), t)
+        q = ease((t - 1.6) / 0.5)
+        if q > 0:
+            tx_, ty_ = 540 + 230 * q, GB - 330 - 260 * math.sin(math.pi * min(1, q * 0.9))
+            w += toast_slice(tx_ - 50, ty_, 100, 170) + sparkle(tx_ + 70, ty_ + 10, 28) + sparkle(tx_ - 70, ty_ + 60, 20)
+        out = cam(w, 600, 1.3, st, 0.05)
+        out += title("3:00", 1740, 90, "#FF9F43", -4, 1) if t < 1.6 else title("ДЗЫНЬ!", 1740, 110, "#FFD43B", 6, 1 + 0.2 * max(0, 1 - (t - 1.6) / 0.2))
+        return out
+
+    # 9. Тоша в шоке
+    def t_shock(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="wide", brows="worried", mouth="open", sweat=True, look=(1, 0)))
+        w = bg(st) + gang(t_=e, tdy=bob(st, 8), toast=-150) + gift_box2(540, GB, t, 0.0, True) + grisha(540, GB - 40, dict(eyes="open", brows="smug", mouth="smirk"), -60, 0.9, True, 1.0, t)
+        w += toast_slice(800, GB - 190, 100, 170) + sparkle(920, GB - 190, 26)
+        return f'<g transform="translate({math.sin(t*50)*4:.1f},0)">' + cam(w, T_ + 60, 1.9, st, 0.1) + '</g>'
+
+    # 10. Кипиш ЗАКИПАЕТ — свист на всю кухню
+    def k_boil(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="frown", vein=True))
+        w = bg(st) + gang(k=e, kdy=bob(st, 14), kst=6, t_=dict(Q, look=(-1, 0)), ka=dict(Q, look=(-1, 0))) + gift_box2(540, GB, t, 0.0, True)
+        w += grisha(540, GB - 40, dict(eyes="open", brows="worried", mouth="o"), -60, 0.9, True, 1.0, t, shake=1.0 if t > 0.9 else 0)
+        sh = math.sin(t * 60) * 9 * (t > 0.5)
+        return f'<g transform="translate({sh:.1f},0)">' + cam(w, K_ + 150, 1.6, st, 0.1) + '</g>'
+
+    # 11. Поворот: очки слетают — крошечные испуганные глазки — «Ой, мамочки…» — и прячется в коробку
+    def g_scared(st):
+        t = st["t"]
+        sp_end = st_len["R10"]
+        e = dict(eyes="open", brows="worried", mouth="o" if st["talk"] else "wavy", sweat=True)
+        sink = 330 * ease((t - sp_end - 0.15) / 0.5)
+        w = bg(st) + gang(dict(eyes="half", brows="angry", mouth="o"), dict(Q, look=(1, 0)), dict(eyes="wide", brows="worried", mouth="o", look=(-1, 0)), dict(Q, look=(-1, 0)))
+        clip = f'<clipPath id="boxclip"><rect x="0" y="0" width="{W}" height="{GB-120*1.45+5:.0f}"/></clipPath>'
+        w += clip + f'<g clip-path="url(#boxclip)">' + grisha(540, GB - 40, e, -60 + sink, 0.9, False, 0.4, t, tiny=True, shake=1.0) + '</g>'
+        w += gift_box2(540, GB, t, 0.0, True)
+        fq = ease(t / 0.45)
+        w += f'<g transform="translate({540 + 160*fq:.0f},{GB - 345 + 400*fq:.0f}) rotate({fq*200:.0f})"><rect x="-90" y="-25" width="80" height="50" rx="16" fill="#111" stroke="{OUT}" stroke-width="5"/><rect x="10" y="-25" width="80" height="50" rx="16" fill="#111" stroke="{OUT}" stroke-width="5"/></g>'
+        out = cam(w, 540, 1.6 - 0.25 * ease((t - sp_end) / 0.6), st, 0.0)
+        if t < 0.5:
+            out += title("ДЗЫНЬ…", 560, 100, "#BFE0F3", -6, 1)
+        return out
+
+    # 12. Палыч
+    def pal(st):
+        e = blink(st, dict(eyes="happy", brows="arch", mouth="smile"), 4.0)
+        if st["talk"]:
+            e = dict(e, mouth="open")
+        r = floor_room(False) + palych(*FR, e)
+        return camera(r, 540, 700, 1.1 + 0.25 * ease(st["p"]), ay=900)
+
+    def end(st):
+        t = st["t"]
+        peek = 90 + 30 * math.sin(t * 3)
+        w = bg(st) + gang(dict(eyes="half", brows="flat", mouth="line", look=(1, 1)), dict(eyes="half", brows="worried", mouth="line", look=(1, 1)),
+                          dict(eyes="heart", mouth="lsmile", look=(-1, 1)), dict(eyes="happy", mouth="smile", look=(-1, 1)))
+        clip = f'<clipPath id="boxclip2"><rect x="0" y="0" width="{W}" height="{GB-120*1.45+5:.0f}"/></clipPath>'
+        w += clip + f'<g clip-path="url(#boxclip2)">' + grisha(540, GB - 40, dict(eyes="open", brows="worried", mouth="wavy"), 330 - peek - 160, 0.9, False, 0.4, t, tiny=True) + '</g>'
+        w += gift_box2(540, GB, t, 0.0, True)
+        return cam(w, 540, 1.0, st, 0.02)
+
+    st_len = {}
+    R10 = Shot(g_scared, "R10", "grisha", "Ой, мамочки…", lead=0.5, tail=1.0, sfx=[(0.0, tone_sweep(1200, 300, 0.4, 0.12)), (0.2, pop(300))])
+    st_len["R10"] = R10.lead + R10.speech
+    R10.sfx.append((st_len["R10"] + 0.15, whoosh(0.4)))
+
+    FX_ = dict(lead=0.1, tail=0.2)
+    shots = [
+        Shot(hook, "R01", "kipish", "Утро! Открываем подарок!", lead=0.05, tail=0.3, sfx=[(0.0, thump(0.5)), (0.35, thump(0.45)), (0.7, thump(0.5)), (1.05, thump(0.45)), (1.4, thump(0.5))], music="play"),
+        Shot(t_nerv, "R02", "tosha", "Только бы не новый тостер…", **FX_),
+        Shot(p_cat, "R03", "puzya", "А вдруг там котик?!", **FX_, sfx=[(0.6, tone_sweep(900, 1400, 0.25, 0.08))]),
+        Shot(ka_dream, "R04", "kapa", "Хоть бы симпатичный…", **FX_, sfx=[(0.0, chime())]),
+        Shot(burst, dur=1.5, sfx=[(0.0, thump(0.5)), (0.25, thump(0.5)), (0.5, bang() * 0.6), (0.5, whoosh(0.6))], music="none"),
+        Shot(g_intro, "R05", "grisha", "Всем привет. Я — Гриша. Аэрогриль.", lead=0.3, tail=0.3, sfx=[(0.0, gliss())], music="romance"),
+        Shot(ka_hot, "R06", "kapa", "Ого… а он горячий.", **FX_),
+        Shot(g_toast, "R07", "grisha", "Тосты? Три минуты. Без масла.", lead=0.1, tail=0.6, sfx=[(1.6, ding()), (1.65, pop(800))], music="play"),
+        Shot(t_shock, "R08", "tosha", "Он что… лучше меня?!", **FX_, sfx=[(0.0, sad_horn() * 0.8)]),
+        Shot(k_boil, "G09", "kipish", "Всё. Я ЗАКИПАЮ!", lead=0.05, tail=0.35, sfx=[(0.8, whistle(1.4) * 1.1)]),
+        R10,
+        Shot(pal, "R11", "palych", "Не бойся, сынок. Тут все такие.", lead=0.25, tail=0.35, music="romance"),
+    ]
+    build_episode(NAME, shots, "Оставляем Гришу? Да или нет?", {1: COL["grisha"]}, end)
+
 if __name__ == "__main__":
     for e in sys.argv[1:]:
-        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep, "novyi_god": novyi_god}[e]()
+        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep, "novyi_god": novyi_god, "korobka": kto_v_korobke}[e]()
