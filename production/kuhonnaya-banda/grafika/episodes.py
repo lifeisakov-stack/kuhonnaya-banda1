@@ -1687,6 +1687,322 @@ def nochnaya():
     ]
     build_episode(NAME, shots, "А что ваша кухня делает ночью?", {3: COL["kipish"], 5: COL["kapa"]}, end)
 
+
+# ================================================================ СЕРИЯ «ГУДЗИЛЛА ВЕРНУЛСЯ» (робот-пылесос)
+COL["gudzilla"] = "#5E6A75"
+
+
+def gudzilla(cx, base, mood="angry", s=1.0, mouth=0.0, t=0.0, blush=False, rot=0.0, puff=0.0):
+    """Робот-пылесос Гудзилла: тёмная шайба, визор с LED-глазами, щётки по бокам, пасть-заборник снизу.
+    mood: angry | heart | spiral | happy | closed; puff — раздутость после «обеда»."""
+    sy = 1 + 0.18 * puff
+    g = f'<g transform="translate({cx},{base}) rotate({rot:.1f}) scale({s * (1 + 0.08 * puff):.3f},{s * sy:.3f})">'
+    g += f'<ellipse cx="0" cy="44" rx="160" ry="22" fill="#000" opacity="0.25"/>'
+    # щётки
+    for bx in (-125, 125):
+        for k in range(3):
+            a = t * 18 * (1 if bx > 0 else -1) + k * 2.09
+            g += f'<line x1="{bx}" y1="34" x2="{bx + 52*math.cos(a):.0f}" y2="{34 + 14*math.sin(a):.0f}" stroke="{OUT}" stroke-width="7" stroke-linecap="round"/>'
+    g += f'<path d="M-150,-70 L-150,0 A150,40 0 0 0 150,0 L150,-70 Z" fill="#3A3F47" stroke="{OUT}" stroke-width="{LW}" stroke-linejoin="round"/>'
+    g += f'<path d="M-148,-28 A150,40 0 0 0 148,-28" fill="none" stroke="#24282D" stroke-width="18"/>'
+    g += f'<ellipse cx="0" cy="-70" rx="150" ry="40" fill="#59616C" stroke="{OUT}" stroke-width="{LW}"/>'
+    g += f'<ellipse cx="-40" cy="-80" rx="70" ry="14" fill="#7A838E" opacity="0.7"/>'
+    # башенка-датчик с мигалкой
+    g += f'<path d="M-42,-78 L-42,-98 A42,14 0 0 1 42,-98 L42,-78 A42,14 0 0 1 -42,-78 Z" fill="#2F3439" stroke="{OUT}" stroke-width="{LW*0.7}"/>'
+    on = (t * 3) % 1 < 0.5
+    g += f'<circle cx="0" cy="-104" r="10" fill="{"#FF3B30" if on else "#7A1E1A"}" stroke="{OUT}" stroke-width="4"/>'
+    # визор
+    g += f'<rect x="-88" y="-30" width="176" height="44" rx="20" fill="#111418" stroke="{OUT}" stroke-width="{LW*0.7}"/>'
+    for ex_ in (-42, 42):
+        if mood == "angry":
+            sgn = 1 if ex_ < 0 else -1
+            g += f'<path d="M{ex_-24},{-18 + 8*sgn*(-1)} L{ex_+24},{-18 - 8*sgn*(-1)} L{ex_+20},4 L{ex_-20},4 Z" fill="#FF3B30"/>'
+            g += f'<ellipse cx="{ex_}" cy="-7" rx="30" ry="18" fill="#FF3B30" opacity="0.25"/>'
+        elif mood == "heart":
+            g += f'<path transform="translate({ex_},-6) scale(0.42)" d="M0,30 C-60,-10 -40,-60 0,-30 C40,-60 60,-10 0,30 Z" fill="#FF4F81"/>'
+        elif mood == "spiral":
+            pts = " ".join(f"{ex_ + 18*i/40*math.cos(i/40*12 + t*20):.1f},{-8 + 14*i/40*math.sin(i/40*12 + t*20):.1f}" for i in range(41))
+            g += f'<polyline points="{pts}" fill="none" stroke="#4FC3F7" stroke-width="4"/>'
+        elif mood == "happy":
+            g += f'<path d="M{ex_-18},-2 Q{ex_},-24 {ex_+18},-2" fill="none" stroke="#4FC3F7" stroke-width="7" stroke-linecap="round"/>'
+        else:
+            g += f'<line x1="{ex_-18}" y1="-6" x2="{ex_+18}" y2="-6" stroke="#4FC3F7" stroke-width="7" stroke-linecap="round"/>'
+    if blush:
+        for bx in (-112, 112):
+            g += f'<ellipse cx="{bx}" cy="-4" rx="20" ry="10" fill="#FF7A9C" opacity="0.85"/>'
+    # пасть-заборник
+    g += f'<rect x="-62" y="{22 - 16*mouth:.0f}" width="124" height="{8 + 30*mouth:.0f}" rx="{4 + 10*mouth:.0f}" fill="#0A0B0D" stroke="{OUT}" stroke-width="5"/>'
+    return g + '</g>'
+
+
+def suction(cx, cy, t, n=7, r=320):
+    s = ""
+    for i in range(n):
+        a = math.pi * (0.55 + 0.9 * i / (n - 1))
+        ph = (t * 2.2 + i * 0.37) % 1
+        rr = r * (1 - ph)
+        x1, y1 = cx + rr * math.cos(a) * 1.2, cy - rr * math.sin(a) * 0.6
+        x2, y2 = cx + (rr - 70) * math.cos(a) * 1.2, cy - (rr - 70) * math.sin(a) * 0.6
+        if rr > 80:
+            s += f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.7"/>'
+    return s
+
+
+def dust_coat(cx, base, s=1.0, k=1.0, seed=3):
+    """Пузя в пыли: серая шуба из комочков"""
+    rs = __import__("random").Random(seed)
+    g = f'<g transform="translate({cx},{base}) scale({s})">'
+    g += f'<rect x="-120" y="-170" width="240" height="170" fill="#8E9499" opacity="{0.72*k:.2f}"/>'
+    for i in range(int(26 * k)):
+        side = rs.random()
+        if side < 0.45:
+            x, y = rs.uniform(-130, 160), rs.uniform(-225, -175)
+        elif side < 0.6:
+            x, y = rs.choice((-125, 155)) + rs.uniform(-8, 8), rs.uniform(-160, -20)
+        else:
+            x, y = rs.uniform(-120, 160), rs.uniform(-170, -10)
+            if -70 < x < 70 and -110 < y < -20:
+                continue
+        r = rs.uniform(14, 30)
+        g += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="#A7ADB2" stroke="{OUT}" stroke-width="4"/>'
+    return g + '</g>'
+
+
+def vacuum_sfx(dur=1.5, vol=0.12):
+    t = np.arange(int(SR * dur)) / SR
+    n = np.convolve(np.random.RandomState(12).randn(len(t)), np.ones(6) / 6, mode="same")
+    hum = np.sin(2 * np.pi * 140 * t) * 0.5 + np.sin(2 * np.pi * 280 * t) * 0.25
+    env = np.minimum(1, np.minimum(t / 0.15, (dur - t) / 0.2))
+    return ((n * 0.8 + hum) * env * vol).astype(np.float32)
+
+
+def slurp():
+    t = np.arange(int(SR * 0.45)) / SR
+    f = 300 + 1400 * t / 0.45
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-((t - 0.3) / 0.15) ** 2) * 0.3).astype(np.float32)
+
+
+def spit():
+    t = np.arange(int(SR * 0.35)) / SR
+    f = 1500 * np.exp(-t * 8) + 150
+    n = np.random.RandomState(7).randn(len(t)) * 0.3
+    return ((np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4 + n) * np.exp(-t * 9) * 0.6).astype(np.float32)
+
+
+def beeps(n=3):
+    out = []
+    for i in range(n):
+        out.append(tone_sweep(1600 + 300 * (i % 2), 1600 + 300 * (i % 2), 0.09, 0.12))
+        out.append(np.zeros(int(SR * 0.05), np.float32))
+    return np.concatenate(out)
+
+
+def gudzilla_ep():
+    import anim
+    anim.FX.update({"kipish": 1.06, "tosha": 1.0, "puzya": 1.03, "palych": 0.97, "kapa": 1.0, "gudzilla": 0.94})
+    NAME = "kuhonnaya_banda_gudzilla"
+    NIGHT[NAME] = True
+    K_, T_, KA, P_ = 150, 420, 700, 960
+    GB = CY + 95          # Гудзилла едет по переднему краю столешницы (ближе к зрителю)
+    SC = dict(eyes="wide", brows="worried", mouth="o", sweat=True)
+
+    def shake(t, a=8, on=True):
+        return f'translate({math.sin(t*70)*a*on:.1f},{math.cos(t*55)*a*0.6*on:.1f})'
+
+    def red_beam(t, x0=1150, y0=GB - 40):
+        a = math.sin(t * 2.2) * 0.5
+        x1, y1 = x0 - 1500 * math.cos(a - 0.12), y0 - 1500 * math.sin(a - 0.12) * 0.5
+        x2, y2 = x0 - 1500 * math.cos(a + 0.12), y0 - 1500 * math.sin(a + 0.12) * 0.5
+        return f'<polygon points="{x0},{y0} {x1:.0f},{y1:.0f} {x2:.0f},{y2:.0f}" fill="#FF3B30" opacity="0.18"/>'
+
+    def gang(k=SC, t_=SC, ka=SC, p=SC, toast=-150, pshow=True, kst=0, kdy=0, tdy=0, kady=0, pdy=0, dusty=0.0, px=None):
+        s = kipish(K_, CY, k, kdy, kst) + tosha(T_, CY, t_, tdy, toast_up=toast) + kapa(KA, CY, ka, kady)
+        if pshow:
+            x = P_ if px is None else px
+            s += puzya(x, CY, p, pdy)
+            if dusty:
+                s += dust_coat(x, CY + pdy, 1.0, dusty)
+        return s
+
+    # 1. ХУК: темнота, красный луч, все дрожат
+    def hook(st):
+        t = st["t"]
+        loud = t > 1.45
+        k = talkm(st, dict(SC, mouth="whisper") if not loud else dict(eyes="wide", brows="worried", mouth="open", sweat=True), "open")
+        w = kitchen(True) + red_beam(t) + gang(k=k, kdy=-abs(math.sin(t * 30)) * 4)
+        w += gudzilla(1200 - 120 * ease((t - 1.4) / 0.8), GB, "angry", 1.35, 0, t)
+        if not loud:
+            out = camera(w, K_ + 160, CY - 120, 2.2 - 0.3 * ease(t / 1.4), ay=1250)
+            out += title("ОН ВЕРНУЛСЯ…", 1720, 90, "#FF6B5E", -4, 1)
+        else:
+            out = f'<g transform="{shake(t, 7, t < 2.2)}">' + camera(w, 640, CY - 100, 1.35, ay=1250) + '</g>'
+            out += title("ГУДЗИЛЛА!", 1720, 130, "#FF3B30", -6, 1 + 0.08 * math.sin(t * 16))
+        return out
+
+    # 2. Немой: Гудзилла заезжает, Тоша от страха выстреливает тост — ШЛЮП!
+    def g_enter(st):
+        t = st["t"]
+        gx = 1250 - 600 * ease(t / 0.9)
+        tq = (t - 0.7) / 0.9
+        toast_x = T_ - 40 + 380 * ease(tq)
+        toast_y = CY - 360 - 300 * math.sin(math.pi * min(1, max(0, tq))) + 380 * max(0, tq - 0.5) * 2
+        eaten = t > 1.55
+        w = kitchen(True) + red_beam(t) + gang(t_=dict(SC, mouth="open"), toast=110 if 0.7 < t < 0.85 else -150)
+        if 0.7 < t and not eaten:
+            w += f'<g transform="rotate({tq*500:.0f} {toast_x+40:.0f} {toast_y+70:.0f})">' + toast_slice(toast_x, toast_y, 80, 140) + '</g>'
+        mouth = 1.0 if 1.1 < t < 1.7 else 0.2
+        if 1.1 < t < 1.7:
+            w += suction(gx, GB, t)
+        w += gudzilla(gx, GB, "angry", 1.35, mouth, t, puff=0.3 * eaten)
+        out = cam(w, 600, 1.35, st, 0.0)
+        out += title("ВЖЖЖЖ!", 520, 110, "#BFE0F3", -6, 1) if t < 1.4 else title("ШЛЮП!", 520, 140, "#FFD43B", 6, 1 + 0.2 * max(0, 1 - (t - 1.55) / 0.2))
+        return out
+
+    # 3. Тоша грустит: пустые слоты
+    def t_sad(st):
+        t = st["t"]
+        e = talkm(st, blink(st, dict(eyes="half", brows="worried", mouth="frown")))
+        w = kitchen(True) + gang(k=dict(SC, look=(1, 0)), t_=e, toast=-150, tdy=bob(st, 5))
+        w += gudzilla(650, GB, "happy", 1.35, 0.1, t, puff=0.3)
+        return cam(w, T_ + 60, 1.85, st, 0.05)
+
+    # 4. Пузя-героиня
+    def p_brave(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="smirk"))
+        w = kitchen(True) + gang(p=e, px=P_ - 40, pdy=bob(st, 10) - 20 * abs(math.sin(t * 6)))
+        w += gudzilla(560, GB, "angry", 1.35, 0.15, t, puff=0.3)
+        w += sparkle(P_ + 120, CY - 260, 26 + 6 * math.sin(t * 9))
+        return cam(w, P_ - 160, 1.6, st, 0.05)
+
+    # 5. Немой: Пузю засасывает
+    def p_suck(st):
+        t = st["t"]
+        gx = 560
+        q = ease((t - 0.3) / 0.7)
+        px = (P_ - 40) + (gx - (P_ - 40)) * q
+        pyb = CY + (GB + 10 - CY) * q
+        sx = 1 - 0.85 * q
+        w = kitchen(True) + gang(pshow=False, k=dict(SC, mouth="open", look=(1, 0)), t_=dict(SC, look=(1, 0)), ka=dict(SC, look=(-1, 0)))
+        if t < 1.0:
+            w += f'<g transform="translate({px:.0f},{pyb:.0f}) scale({sx*0.8+0.2:.2f},{sx:.2f}) translate({-px:.0f},{-pyb:.0f})">' + puzya(px, pyb, dict(eyes="wide", brows="worried", mouth="o")) + '</g>'
+        w += suction(gx, GB, t, 9, 420) if t < 1.05 else ""
+        w += gudzilla(gx, GB, "angry", 1.35, 1.0 if t < 1.05 else 0.1, t, puff=0.3 + 0.5 * (t > 1.0))
+        out = f'<g transform="{shake(t, 6, t < 1.0)}">' + cam(w, 680, 1.3, st, 0.0) + '</g>'
+        if t > 1.0:
+            out += title("ШЛЮП!", 560, 170, "#FFD43B", -6, 1 + 0.25 * max(0, 1 - (t - 1.0) / 0.2))
+        return out
+
+    # 6. Кипиш в ужасе
+    def k_scream(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="wide", brows="worried", mouth="open", sweat=True, look=(1, 0)))
+        w = kitchen(True) + gang(k=e, pshow=False, kst=3, kdy=bob(st, 14))
+        w += gudzilla(560, GB, "happy", 1.35, 0.1, t, puff=0.8)
+        z = 1.9 + 0.6 * ease(st["p"])
+        return f'<g transform="{shake(t, 5)}">' + camera(w, K_ + 90, CY - 110, z, ay=1250) + '</g>'
+
+    # 7. План Тоши
+    def t_plan(st):
+        e = talkm(st, blink(st, dict(eyes="half", brows="smug", mouth="smirk")))
+        w = kitchen(True) + gang(k=dict(SC, look=(1, 0)), t_=e, pshow=False, tdy=bob(st, 6))
+        w += gudzilla(560, GB, "happy", 1.35, 0.1, st["t"], puff=0.8)
+        return cam(w, T_ + 20, 1.9, st, 0.05)
+
+    # 8. Немой: Кипиш свистит — Гудзиллу колбасит — ТЬФУ!
+    def whistle_shot(st):
+        t = st["t"]
+        spat = t > 1.45
+        k = dict(eyes="closed", brows="angry", mouth="whistle")
+        w = kitchen(True) + gang(k=k, pshow=False, kst=6, kdy=-abs(math.sin(t * 20)) * 8, t_=dict(SC, look=(1, 0)), ka=dict(SC, look=(-1, 0)))
+        for i in range(4):
+            r = 60 + ((t * 2.5 + i / 4) % 1) * 380
+            w += f'<path d="M{K_-170},{CY-230} m{-r*0.2:.0f},{-r:.0f} a{r:.0f},{r:.0f} 0 0 1 {r*0.9:.0f},{r*0.6:.0f}" fill="none" stroke="#BFE0F3" stroke-width="8" opacity="{1-((t*2.5+i/4)%1):.2f}"/>'
+        gx = 560
+        mood = "spiral" if t > 0.5 else "angry"
+        wob = math.sin(t * 40) * 12 * (0.4 < t < 1.5)
+        w += gudzilla(gx, GB, mood, 1.35, 1.0 if 1.4 < t < 1.7 else 0.2, t, rot=wob, puff=0.8 * (not spat) + 0.6 * max(0, 1 - (t - 1.45) / 0.2) * spat)
+        if spat:
+            q = min(1, (t - 1.45) / 0.55)
+            px = gx + 400 * q
+            py = GB - 520 * math.sin(math.pi * q) + (CY - GB) * q
+            w += puzya(px, py, dict(eyes="spiral", mouth="wavy", look=(t * 900, 0))) + dust_coat(px, py, 1.0, 1.0)
+            tx_ = gx + (T_ - 40 - gx) * q
+            ty_ = GB - 600 * math.sin(math.pi * q) - 220 * q
+            if q < 1:
+                w += f'<g transform="rotate({q*720:.0f} {tx_+40:.0f} {ty_+70:.0f})">' + toast_slice(tx_, ty_, 80, 140) + '</g>'
+        out = cam(w, 560, 1.1, st, 0.0)
+        out += title("ФЬЮ-Ю-Ю-ИТЬ!", 520, 100, "#BFE0F3", -6, 1) if not spat else title("ТЬФУ!", 520, 170, "#A7ADB2", 6, 1 + 0.25 * max(0, 1 - (t - 1.45) / 0.2))
+        return out
+
+    # 9. Пузя в пыли
+    def p_dusty(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="half", brows="worried", mouth="wavy"))
+        w = kitchen(True) + gang(p=e, dusty=1.0, k=dict(SC, look=(1, 0)), t_=dict(eyes="happy", mouth="smile"), toast=-150, pdy=bob(st, 6))
+        w += gudzilla(540, GB, "happy", 1.35, 0.1, t, puff=0.0)
+        for i in range(3):
+            ph = (t * 1.2 + i / 3) % 1
+            w += f'<circle cx="{P_ - 60 + i*30 + ph*40:.0f}" cy="{CY - 120 - ph*160:.0f}" r="{20 + ph*30:.0f}" fill="#B0B6BB" opacity="{(1-ph)*0.8:.2f}"/>'
+        return cam(w, P_ - 40, 1.75, st, 0.05)
+
+    # 10. Гудзилла благодарит
+    def g_thanks(st):
+        t = st["t"]
+        mood = "happy" if (t % 1.2) > 0.12 else "closed"
+        w = kitchen(True) + gang(p=dict(eyes="half", mouth="line"), dusty=1.0, k=dict(SC, look=(0, 1)), t_=dict(SC, look=(0, 1)), ka=dict(eyes="open", brows="arch", mouth="lsmile", look=(0, 1)))
+        w += gudzilla(540, GB, mood, 1.35, 0.25 + 0.5 * st["talk"], t)
+        return cam(w, 540, 1.9, st, 0.05)
+
+    # 11. Капа влюбилась — Гудзилла краснеет
+    def ka_love(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="lkiss"), "lopen")
+        w = kitchen(True) + light_rays(KA, CY - 250, t, 14, 160, 900, "#FFB3C8", 0.25)
+        w += gang(ka=e, kady=bob(st, 6), k=dict(eyes="half", brows="flat", mouth="line", look=(1, 0)), t_=dict(eyes="half", brows="flat", mouth="line", look=(1, 0)),
+                  p=dict(eyes="half", mouth="line", look=(-1, 0)), dusty=1.0)
+        hearty = t > 1.4
+        w += gudzilla(560, GB, "heart" if hearty else "happy", 1.35, 0.1, t, blush=hearty)
+        w += float_hearts(KA, CY - 480, t, 4, 110, 5)
+        if hearty:
+            w += float_hearts(560, GB - 200, t, 3, 80, 2)
+        return cam(w, 640, 1.6, st, 0.05)
+
+    # 12. Кипиш ЗАКИПАЕТ
+    def k_boil(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="open", brows="angry", mouth="frown", vein=True))
+        w = kitchen(True) + gang(k=e, kst=5, kdy=bob(st, 14), t_=dict(SC, look=(-1, 0)), ka=dict(eyes="heart", mouth="lsmile"),
+                                 p=dict(SC, look=(-1, 0)), dusty=1.0)
+        w += gudzilla(560, GB, "heart", 1.35, 0.1, t, blush=True)
+        sh = math.sin(t * 60) * 9 * (t > 0.5)
+        return f'<g transform="translate({sh:.1f},0)">' + cam(w, K_ + 150, 2.1, st, 0.1) + '</g>'
+
+    def end(st):
+        t = st["t"]
+        w = kitchen(True) + gang(k=dict(eyes="half", brows="angry", mouth="frown", vein=True), kst=3, t_=dict(eyes="half", brows="smug", mouth="smirk"),
+                                 ka=dict(eyes="heart", mouth="lsmile"), p=dict(eyes="happy", mouth="smile"), dusty=1.0)
+        w += gudzilla(560, GB, "heart", 1.35, 0.1, t, blush=True) + float_hearts(620, CY - 400, t, 4, 140, 1)
+        return cam(w, 540, 1.0, st, 0.02)
+
+    FX_ = dict(lead=0.1, tail=0.2)
+    shots = [
+        Shot(hook, "G01", "kipish", "Вы это слышали?.. ГУДЗИЛЛА ВЕРНУЛСЯ!", lead=0.05, tail=0.5,
+             sfx=[(0.0, vacuum_sfx(1.4, 0.05)), (0.2, heartbeat(2)), (1.4, boom()), (1.5, vacuum_sfx(1.5, 0.12))], music="drama"),
+        Shot(g_enter, dur=2.1, sfx=[(0.0, vacuum_sfx(2.1, 0.13)), (0.7, boing()), (1.4, slurp()), (1.6, pop(500))], music="none"),
+        Shot(t_sad, "G02", "tosha", "Мой тост… Он съел мой тост.", **FX_, music="none"),
+        Shot(p_brave, "G03", "puzya", "Не бойтесь! Я его отвлеку!", **FX_, sfx=[(0.0, chime())], music="play"),
+        Shot(p_suck, dur=1.6, sfx=[(0.0, vacuum_sfx(1.1, 0.16)), (0.6, slurp()), (1.0, pop(400)), (1.1, beeps(2))], music="none"),
+        Shot(k_scream, "G04", "kipish", "ПУЗЯ-А-А!", lead=0.05, tail=0.3, sfx=[(0.0, whistle(1.2) * 0.4)], music="drama"),
+        Shot(t_plan, "G05", "tosha", "Спокойно. У меня план. Кипиш — свисти!", **FX_, sfx=[(0.05, ding())], music="play"),
+        Shot(whistle_shot, dur=2.4, sfx=[(0.0, whistle(1.5) * 1.1), (0.5, beeps(4)), (1.45, spit()), (2.05, thump())], music="none"),
+        Shot(p_dusty, "G06", "puzya", "Ой… кажется, я впитала всю пыль.", **FX_, music="play"),
+        Shot(g_thanks, "G07", "gudzilla", "Спа-си-бо. Бы-ло. Вкус-но.", lead=0.15, tail=0.2, sfx=[(0.0, beeps(2))]),
+        Shot(ka_love, "G08", "kapa", "Мальчики… а он ничего такой.", **FX_, sfx=[(0.0, chime()), (1.4, beeps(3))], music="romance"),
+        Shot(k_boil, "G09", "kipish", "Всё. Я ЗАКИПАЮ!", lead=0.1, tail=0.4, sfx=[(0.9, whistle(1.2) * 0.9)], music="play"),
+    ]
+    build_episode(NAME, shots, "Капа и Гудзилла — пара? Да или нет?", {0: COL["kapa"], 2: COL["gudzilla"]}, end)
+
 if __name__ == "__main__":
     for e in sys.argv[1:]:
-        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya}[e]()
+        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep}[e]()
