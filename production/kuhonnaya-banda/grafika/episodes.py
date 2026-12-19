@@ -2534,6 +2534,241 @@ def kto_v_korobke():
     ]
     build_episode(NAME, shots, "Оставляем Гришу? Да или нет?", {1: COL["grisha"]}, end)
 
+
+# ================================================================ СЕРИЯ «ГРИША ПРОТИВ ТОШИ» (битва тостов)
+def vs_bg(t, c1="#4A6278", c2="#E67E22"):
+    s = f'<rect x="0" y="0" width="{W}" height="1920" fill="{c1}"/>'
+    s += f'<polygon points="600,0 {W},0 {W},1920 480,1920" fill="{c2}"/>'
+    for i in range(18):
+        a = i / 18 * 2 * math.pi + t * 0.6
+        s += f'<polygon points="540,960 {540+1600*math.cos(a):.0f},{960+1600*math.sin(a):.0f} {540+1600*math.cos(a+0.12):.0f},{960+1600*math.sin(a+0.12):.0f}" fill="#fff" opacity="0.08"/>'
+    j = [(600, 0), (560, 300), (620, 520), (540, 800), (600, 1050), (520, 1350), (560, 1600), (480, 1920)]
+    pts = " ".join(f"{x + 10*math.sin(t*30+i):.0f},{y}" for i, (x, y) in enumerate(j))
+    s += f'<polyline points="{pts}" fill="none" stroke="#FFF3A0" stroke-width="22" stroke-linejoin="round"/>'
+    s += f'<polyline points="{pts}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>'
+    s += f'<rect x="0" y="1560" width="{W}" height="360" fill="#000" opacity="0.18"/>'
+    return s
+
+
+def name_tag(x, y, text, color, rot=-4):
+    return (f'<g transform="translate({x},{y}) rotate({rot})"><rect x="-150" y="-42" width="300" height="84" rx="20" fill="#fff" stroke="{OUT}" stroke-width="6"/>'
+            f'<text x="0" y="18" font-family="{SUBFONT}" font-weight="900" font-size="54" text-anchor="middle" fill="{color}">{text}</text></g>')
+
+
+def grisha_vs_tosha():
+    import anim
+    anim.FX.update({"kipish": 1.06, "tosha": 1.0, "puzya": 1.03, "palych": 0.97, "kapa": 1.0, "grisha": 0.98})
+    NAME = "kuhonnaya_banda_grisha_vs_tosha"
+    K_, T_, G_, KA = 120, 370, 715, 965
+    GS = 0.85
+    Q = dict(eyes="wide", brows="arch", mouth="o", look=(0, 1))
+    COOL = dict(eyes="open", brows="smug", mouth="smirk")
+
+    def bg(st):
+        return kitchen(False) + garland(st["t"], 600)
+
+    def gang(k=Q, t_=Q, g=COOL, ka=Q, kdy=0, tdy=0, gdy=0, kady=0, kst=0, shades=True, gtiny=False, glow=1.0, tshine=False, st=None):
+        t = st["t"] if st else 0
+        return (kipish(K_, CY, k, kdy, kst) + tosha(T_, CY, t_, tdy, toast_up=-150, shine=tshine)
+                + grisha(G_, CY, g, gdy, GS, shades, glow, t, tiny=gtiny) + kapa(KA, CY, ka, kady))
+
+    def puff(cx, cy, t, k=1.0, col="#6D6D6D"):
+        s = ""
+        for i in range(6):
+            yy = cy - (t * 160 + i * 70) % 420
+            op = max(0, 0.75 - ((t * 160 + i * 70) % 420) / 520)
+            s += f'<circle cx="{cx + 40*math.sin(t*3+i):.0f}" cy="{yy:.0f}" r="{(50 + i*8)*k:.0f}" fill="{col}" opacity="{op:.2f}"/>'
+        return s
+
+    # 1. ХУК: экран VS
+    def hook(st):
+        t = st["t"]
+        z = 1.05 + 0.04 * math.sin(t * 8)
+        w = vs_bg(t)
+        w += tosha(305, 1500, dict(eyes="open", brows="angry", mouth="smirk", look=(1, 0)), bob(st, 6), 1.65, -150, True)
+        w += grisha(800, 1500, dict(eyes="open", brows="smug", mouth="smirk"), bob(st, 6), 1.3, True, 1.0, t)
+        w += name_tag(280, 1640, "ТОША", "#4A6278", -5) + name_tag(800, 1640, "ГРИША", "#E67E22", 5)
+        out = f'<g transform="translate(540,960) scale({z:.3f}) translate(-540,-960)">' + w + '</g>'
+        out += title("VS", 800, 230, "#FFF3A0", -8, 1 + 0.15 * max(0, 1 - t / 0.25))
+        out += title("БИТВА ТОСТОВ!", 520, 120, "#FFD43B", -5, 1 + 0.05 * math.sin(t * 10))
+        return out
+
+    # 2. Тоша — ветеран
+    def t_proud(st):
+        e = talkm(st, blink(st, dict(eyes="open", brows="smug", mouth="smirk")))
+        w = bg(st) + gang(t_=e, tdy=bob(st, 8), g=dict(COOL, look=(-1, 0)), tshine=True, st=st)
+        out = cam(w, T_ + 40, 1.8, st, 0.05)
+        out += title("30 ЛЕТ СТАЖА", 1720, 90, "#FFD43B", -4, 1)
+        return out
+
+    # 3. Гриша — «со вторника»
+    def g_cool(st):
+        e = talkm(st, COOL)
+        w = bg(st) + gang(t_=dict(eyes="half", brows="angry", mouth="frown", look=(1, 0)), g=e, gdy=bob(st, 5), st=st)
+        out = cam(w, G_ - 20, 1.8, st, 0.05)
+        out += title("СО ВТОРНИКА", 1720, 90, "#FF9F43", 4, 1)
+        return out
+
+    # 4. Палыч — судья
+    def pal_start(st):
+        t = st["t"]
+        e = blink(st, dict(eyes="open", brows="flat", mouth="line"), 4.0)
+        if st["talk"]:
+            e = dict(e, mouth="open")
+        late = t > st_len["B04"] - 0.6
+        if late:
+            e = dict(eyes="wide", brows="angry", mouth="open")
+        r = floor_room(False) + palych(*FR, e)
+        out = camera(r, 540, 700, 1.1 + 0.25 * ease(st["p"]), ay=900)
+        out += title("СУДЬЯ", 1700, 110, "#2B7BD0", -5, 1)
+        if late:
+            out += title("МАРШ!", 600, 190, "#E04A3A", 6, 1 + 0.3 * max(0, 1 - (t - st_len["B04"] + 0.6) / 0.2))
+        return out
+
+    # 5. Немая гонка: оба греются, тикает таймер
+    def race(st):
+        t = st["t"]
+        sh = math.sin(t * 60) * 4
+        w = bg(st)
+        tz = 0.5 + 0.5 * math.sin(t * 14)
+        w += f'<rect x="{T_-120}" y="{CY-235}" width="200" height="30" rx="10" fill="#FF4D2E" opacity="{0.5+0.5*tz:.2f}"/>'
+        w += gang(dict(Q, look=(1, 0)), dict(eyes="open", brows="angry", mouth="line", sweat=True), dict(eyes="open", brows="angry", mouth="line"),
+                  dict(eyes="wide", mouth="lopen", look=(-1, 0)), glow=1.0 + 0.6 * tz, st=st)
+        w += puff(T_ - 20, CY - 260, t, 0.7, "#B0BEC5") + puff(G_, CY - 400 * GS, t + 1, 0.6, "#FFD8A8")
+        out = f'<g transform="translate({sh:.1f},0)">' + cam(w, 540, 1.25, st, 0.08) + '</g>'
+        sec = max(0, 3 - int(t / st["dur"] * 3.0))
+        out += title(f"0:0{sec}", 1720, 140, "#E04A3A", -4, 1 + 0.12 * ((t * 3 / (st["dur"] / 1.0)) % 1 < 0.2))
+        return out
+
+    # 6. Капа болеет за Гришу
+    def ka_cheer(st):
+        e = talkm(st, dict(eyes="heart", brows="arch", mouth="lsmile"), "lopen")
+        w = bg(st) + gang(t_=dict(Q, look=(1, 0)), ka=e, kady=bob(st, 14), st=st) + float_hearts(KA - 120, CY - 480, st["t"], 4, 120, 5)
+        return cam(w, (G_ + KA) / 2, 1.6, st, 0.05)
+
+    # 7. Тоша: «Капа?!»
+    def t_capa(st):
+        t = st["t"]
+        e = talkm(st, dict(eyes="wide", brows="worried", mouth="open", sweat=True, look=(1, 0)))
+        w = bg(st) + gang(t_=e, tdy=-20 * ease(t / 0.2), ka=dict(eyes="heart", mouth="lsmile", look=(-1, 0)), st=st)
+        return f'<g transform="translate({math.sin(t*50)*6:.1f},0)">' + cam(w, T_ + 40, 2.0, st, 0.1) + '</g>'
+
+    # 8. Немой: ДЗЫНЬ — тосты Тоши улетают в потолок и падают углями
+    def t_pop(st):
+        t = st["t"]
+        w = bg(st)
+        q = min(1.0, t / 1.4)
+        y = CY - 380 - 1100 * 4 * q * (1 - q)
+        burnt = t > 0.7
+        w += gang(dict(Q, look=(0, -1)), dict(eyes="wide", brows="worried", mouth="o", look=(0, -1)), dict(COOL, look=(-1, -1)), dict(Q, look=(-1, -1)), st=st)
+        if t < 1.4:
+            w += f'<g transform="rotate({t*400:.0f} {T_-40} {y+80:.0f})">' + toast_slice(T_ - 92, y, 80, 160, burnt) + '</g>'
+            w += f'<g transform="rotate({-t*380:.0f} {T_+50} {y+80:.0f})">' + toast_slice(T_ + 8, y - 40, 80, 160, burnt) + '</g>'
+        else:
+            w += toast_slice(T_ - 92, CY - 355, 80, 160, True) + toast_slice(T_ + 8, CY - 355, 80, 160, True)
+            w += puff(T_ - 10, CY - 380, t, 0.9)
+        out = cam(w, 540, 1.05, st, 0.0)
+        out += title("ДЗЫНЬ!", 560, 160, "#FFD43B", -6, 1 + 0.25 * max(0, 1 - t / 0.2))
+        if t > 1.4:
+            out += sfx(T_ + 160, 900, "ПШШ…", "#6D6D6D", 70, 8)
+        return out
+
+    # 9. Тоша оправдывается, весь в дыму
+    def t_crust(st):
+        t = st["t"]
+        e = talkm(st, blink(st, dict(eyes="half", brows="worried", mouth="wavy", sweat=True, look=(-1, 0))))
+        w = bg(st) + gang(t_=e, tdy=bob(st, 5), st=st)
+        w += toast_slice(T_ - 92, CY - 355, 80, 160, True) + toast_slice(T_ + 8, CY - 355, 80, 160, True) + puff(T_ - 10, CY - 380, t, 1.0)
+        out = cam(w, T_ + 40, 1.9, st, 0.05)
+        out += title("УГОЛЬКИ", 1720, 110, "#3E2A1E", -4, 1)
+        return out
+
+    # 10. Гриша: окошко открывается — там крошечный сухарик
+    def g_tiny(st):
+        t = st["t"]
+        e = dict(eyes="open", brows="worried", mouth="o" if st["talk"] else "wavy", sweat=True)
+        w = bg(st) + gang(dict(Q, look=(1, 0)), dict(eyes="happy", brows="smug", mouth="smirk", look=(1, 0)), e, dict(Q, look=(-1, 0)), glow=0.4, st=st)
+        q = ease(t / 0.35)
+        cx, cy = G_ + 30 * q, CY - 112 * GS - 70 * q
+        w += toast_slice(cx - 14, cy - 12, 28, 30) + (sparkle(cx + 26, cy - 10, 10) if t > 0.35 else "")
+        w += f'<circle cx="{cx}" cy="{cy+4}" r="{60 + 6*math.sin(t*8):.0f}" fill="none" stroke="#E04A3A" stroke-width="8" opacity="{q:.2f}"/>'
+        out = cam(w, G_ - 30, 2.1, st, 0.1)
+        out += title("СУХАРИК", 1720, 120, "#FF9F43", 5, 1)
+        return out
+
+    # 11. Палыч пробует и выносит вердикт
+    def pal_judge(st):
+        t = st["t"]
+        e = blink(st, dict(eyes="half", brows="flat", mouth="wavy"), 4.0)
+        if st["talk"]:
+            e = dict(e, mouth="open")
+        late = t > st_len["B09"] - 0.7
+        if late:
+            e = dict(eyes="happy", brows="arch", mouth="smile")
+        r = floor_room(False) + palych(*FR, e)
+        out = camera(r, 540, 700, 1.15, ay=900)
+        if late:
+            out += title("НИЧЬЯ!", 1700, 170, "#FFD43B", -6, 1 + 0.3 * max(0, 1 - (t - st_len["B09"] + 0.7) / 0.2))
+        return out
+
+    # 12. Гриша снимает очки и просит научить
+    def g_ask(st):
+        t = st["t"]
+        e = talkm(st, blink(st, dict(eyes="open", brows="worried", mouth="smile", look=(-1, 0))))
+        w = bg(st) + gang(t_=dict(eyes="wide", brows="arch", mouth="o", look=(1, 0)), g=e, shades=False, gtiny=False, glow=0.7, st=st)
+        w += toast_slice(T_ - 92, CY - 355, 80, 160, True) + toast_slice(T_ + 8, CY - 355, 80, 160, True)
+        return cam(w, (T_ + G_) / 2, 1.55, st, 0.05)
+
+    # 13. Тоша: «Ладно, малой» — дружба
+    def t_ok(st):
+        t = st["t"]
+        e = talkm(st, blink(st, dict(eyes="half", brows="smug", mouth="smile", look=(1, 0))))
+        g = dict(eyes="happy", brows="arch", mouth="smile")
+        w = bg(st) + gang(dict(eyes="happy", mouth="smile"), e, g, dict(eyes="heart", mouth="lsmile"), shades=False, tshine=True, st=st)
+        w += toast_slice(T_ - 92, CY - 355, 80, 160, True) + toast_slice(T_ + 8, CY - 355, 80, 160, True)
+        w += sparkle((T_ + G_) / 2, CY - 470, 34 + 6 * math.sin(t * 6)) + float_hearts((T_ + G_) / 2, CY - 420, t, 3, 90, 7)
+        return cam(w, (T_ + G_) / 2, 1.4 - 0.15 * ease(st["p"]), st, 0.0)
+
+    def end(st):
+        t = st["t"]
+        w = vs_bg(t * 0.3)
+        w += tosha(305, 1500, dict(eyes="happy", brows="arch", mouth="smile", look=(1, 0)), bob(st, 6), 1.65, -150, True)
+        w += grisha(800, 1500, dict(eyes="happy", brows="arch", mouth="smile"), bob(st, 6), 1.3, False, 1.0, t)
+        w += name_tag(280, 1640, "ТОША", "#4A6278", -5) + name_tag(800, 1640, "ГРИША", "#E67E22", 5)
+        return w + title("VS", 800, 200, "#FFF3A0", -8, 1)
+
+    st_len = {}
+    B04 = Shot(pal_start, "B04", "palych", "Судить буду я. На старт… внимание… МАРШ!", lead=0.2, tail=0.4, music="drama")
+    st_len["B04"] = B04.lead + B04.speech
+    B04.sfx.append((st_len["B04"] - 0.6, bang() * 0.5))
+    B09 = Shot(pal_judge, "B09", "palych", "Хм. Угольки… и сухарик. Ничья!", lead=0.2, tail=0.5, sfx=[(0.1, crunch())], music="play")
+    st_len["B09"] = B09.lead + B09.speech
+    B09.sfx.append((st_len["B09"] - 0.7, ding()))
+
+    race_dur = 2.4
+
+    def race_w(st):
+        st["dur"] = race_dur
+        return race(st)
+
+    FX_ = dict(lead=0.1, tail=0.25)
+    shots = [
+        Shot(hook, "B01", "kipish", "БИТВА ТОСТОВ! Тоша против Гриши!", lead=0.05, tail=0.3, sfx=[(0.0, bang() * 0.6), (0.05, whoosh(0.4))], music="drama"),
+        Shot(t_proud, "B02", "tosha", "Я тосты жарю тридцать лет!", **FX_, music="play"),
+        Shot(g_cool, "B03", "grisha", "А я — со вторника.", lead=0.1, tail=0.45, sfx=[(0.0, gliss())]),
+        B04,
+        Shot(race_w, dur=race_dur, sfx=[(0.0, tick()), (0.8, tick()), (1.6, tick())]),
+        Shot(ka_cheer, "B05", "kapa", "Гриша, давай!", **FX_, sfx=[(0.0, chime())]),
+        Shot(t_capa, "B06", "tosha", "Капа?!", lead=0.05, tail=0.35, sfx=[(0.0, record_scratch())]),
+        Shot(t_pop, dur=2.3, sfx=[(0.0, ding()), (0.05, pop(600)), (0.1, whoosh(0.5)), (1.4, thump(0.5)), (1.45, tone_sweep(2000, 400, 0.6, 0.06))], music="none"),
+        Shot(t_crust, "B07", "tosha", "Это… такая хрустящая корочка.", **FX_, sfx=[(0.0, tone_sweep(600, 200, 0.5, 0.1))], music="play"),
+        Shot(g_tiny, "B08", "grisha", "Ой… он усох.", lead=0.45, tail=0.5, sfx=[(0.0, ding()), (0.1, pop(1400))]),
+        B09,
+        Shot(g_ask, "B10", "grisha", "Тоша… научишь меня?", lead=0.2, tail=0.3, music="romance"),
+        Shot(t_ok, "B11", "tosha", "Ладно, малой. Смотри и учись.", lead=0.1, tail=0.6, sfx=[(0.0, chime())]),
+    ]
+    build_episode(NAME, shots, "Кто лучше: Тоша или Гриша?", {2: COL["tosha"], 4: COL["grisha"]}, end)
+
 if __name__ == "__main__":
     for e in sys.argv[1:]:
-        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep, "novyi_god": novyi_god, "korobka": kto_v_korobke}[e]()
+        {"dieta": dieta, "gromche": gromche, "selfi": selfi, "wifi": wifi, "santa": santa, "novenkaya": novenkaya, "novenkaya2": novenkaya2, "kofein": kofein, "nochnaya": nochnaya, "gudzilla": gudzilla_ep, "novyi_god": novyi_god, "korobka": kto_v_korobke, "vs": grisha_vs_tosha}[e]()
