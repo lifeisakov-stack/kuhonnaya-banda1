@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колючкины — интро мультсериала</title>
+<meta name="claude:search" content="Анимированная заставка (интро) детского мультсериала «Колючкины» про семью ежей: герои по очереди выкатываются клубками из дома-пня, разворачиваются и представляются под песенку, потом сворачиваются в один большой шар, из которого вылетает логотип. Нажмите «Смотреть интро», чтобы проиграть заставку со звуком. Ниже — карточки персонажей и формат серии, как в семейных мультсериалах.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1b1222);--ink:light-dark(#2a1830,#f6ecf8);--soft:light-dark(#6b5570,#c9b6cf);--card:light-dark(#ffffff,#2a1d33);--berry:#4a2161;--leaf:#3f9a3a;--orange:#ff8a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--berry);color:#fff;padding:28px 16px 34px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:900}
+header p{margin:0 0 20px;max-width:68ch;color:#eadcf2}
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#8fd3ff;box-shadow:0 18px 50px #0006}
+.stage svg{display:block;width:100%;height:100%}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{font:600 16px Rubik,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;background:var(--orange);color:#2a1006}
+button.alt{background:#ffffff22;color:#fff}
+button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+#bar{flex:1 1 200px;height:8px;background:#ffffff26;border-radius:9px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffe066}
+#big{position:absolute;inset:0;margin:auto;width:min(260px,60%);height:64px;font-size:20px;box-shadow:0 8px 24px #0005}
+section{padding:36px 16px}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 22px;max-width:70ch}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.who{background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.who svg{width:96px;height:110px}
+.who b{font-size:19px;display:block}
+.who q{display:block;color:var(--soft);font-size:15px;margin-top:2px}
+.who span{font-size:14px;display:block;margin-top:6px}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;align-items:center}
+.track{background:light-dark(#efe4d4,#33253d);border-radius:10px;height:40px;position:relative}
+.track i{position:absolute;top:0;bottom:0;border-radius:10px;background:var(--leaf);display:flex;align-items:center;padding:0 10px;color:#fff;font-size:14px;font-style:normal;white-space:nowrap;overflow:hidden}
+.step:first-child .track i{background:var(--orange);color:#2a1006}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Колючкины</h1>
+  <p>Мультсериал про семью ежей из Ежевичного Лога. Серии по 5–6 минут, у каждой — одна домашняя история и простой вывод. Перед каждой серией — заставка-песенка, в которой герои по очереди выкатываются из дома.</p>
+  <div class="stage" id="stage">
+    <svg id="svg" viewBox="0 0 1280 720" role="img" aria-label="Заставка мультсериала «Колючкины»"></svg>
+    <button id="big">▶ Смотреть интро</button>
+  </div>
+  <div class="ctrl">
+    <button id="play">▶ Смотреть</button>
+    <button id="stop" class="alt">■ Стоп</button>
+    <div id="bar"><i></i></div>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Семья Колючкиных</h2>
+  <p class="lead">Семь героев, у каждого — своя фраза и своя «фишка». Когда ежам страшно или неловко, они сворачиваются в клубок: это главный повторяющийся гэг сериала.</p>
+  <div class="cast" id="cast"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Из чего состоит серия</h2>
+  <p class="lead">Структура одной серии на 6 минут, по принципу коротких семейных мультсериалов.</p>
+  <div class="steps" id="steps"></div>
+  <p class="note">Полная «библия» сериала, сценарий первой серии и скрипт озвучки лежат в папке kolyuchkiny/ репозитория.</p>
+</div></section>
+
+<script>
+{
+const W=1280,H=720,END=34;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const oCub=p=>1-(1-p)**3, ioCub=p=>p<.5?4*p*p*p:1-((-2*p+2)**3)/2;
+const oBack=p=>{const c=1.9;return 1+(c+1)*((p-1)**3)+c*((p-1)**2)};
+const mix=(a,b,p)=>{const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],p)).toString(16).padStart(2,'0')).join('')};
+
+// ---------- герои
+const CAST=[
+ {id:'papa',name:'Папа Фёдор',tag:'Чинит всё — даже то, что не сломано',about:'Мастер на все лапы, гараж забит «нужными» деталями.',sp:'#5b3a1e',cl:'#2f6fb5',s:1.0},
+ {id:'mama',name:'Мама Нина',tag:'Пожарная. Спокойствие — её суперсила',about:'Тушит пожары на работе и ссоры дома.',sp:'#7a4a28',cl:'#c8352b',s:.98},
+ {id:'ksu',name:'Ксюша, 13',tag:'«Это пойдёт в мой блог!»',about:'Старшая. Снимает всё на телефон и мечтает о миллионе подписчиков.',sp:'#8a5a35',cl:'#8e44c9',s:.86},
+ {id:'motya',name:'Мотя, 11',tag:'Самый быстрый (по его словам)',about:'Футболист и хвастунишка. Сначала бежит, потом думает.',sp:'#6e4526',cl:'#2e9e4f',s:.82},
+ {id:'tim',name:'Тимка, 9',tag:'«По моим расчётам — получится!»',about:'Изобретатель и любитель книг. Расчёты иногда врут.',sp:'#74502e',cl:'#ef8a17',s:.78},
+ {id:'sonya',name:'Соня, 7',tag:'«А давайте представим, что…»',about:'Художница-фантазёрка. Видит драконов в облаках.',sp:'#9a6a40',cl:'#f2c230',s:.72},
+ {id:'pip',name:'Пип, 2',tag:'«Пип!» — и к нему всё прилипает',about:'Малыш. Говорит одно слово, а к иголкам липнет всё подряд.',sp:'#a8784a',cl:'#7cc3ea',s:.56},
+];
+const FACE='#f3d3a6';
+
+function spikes(r1,r2,n,col){let d='';for(let i=0;i<=n*2;i++){const a=Math.PI+i/(n*2)*Math.PI*2,low=Math.sin(a)>0.55,r=low?r2*0.92:(i%2?r1:r2);d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r-100).toFixed(1)}return `<path d="${d}Z" fill="${col}" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/>`}
+
+function acc(c,front){
+ const k='stroke="#2b1a10" stroke-width="3"';
+ switch(c.id){
+  case 'papa':return front?`<g fill="none" stroke="#222" stroke-width="4"><circle cx="-20" cy="-112" r="17"/><circle cx="20" cy="-112" r="17"/><path d="M-3 -112h6"/></g><g transform="translate(68 -40) rotate(-30)"><rect x="-5" y="-40" width="10" height="46" rx="4" fill="#9aa4ad" ${k}/><path d="M-14 -40a14 14 0 1 1 28 0h-8v8h-12v-8z" fill="#9aa4ad" ${k}/></g>`:'';
+  case 'mama':return front?`<path d="M-62 -150q62 -80 124 0z" fill="#d93a2f" ${k}/><rect x="-72" y="-156" width="144" height="14" rx="7" fill="#b02a22" ${k}/><circle cx="0" cy="-172" r="12" fill="#ffd43b" ${k}/>`:'';
+  case 'ksu':return front?`<path d="M-62 -120q0 -84 62 -84t62 84" fill="none" stroke="#3b2a55" stroke-width="9"/><rect x="-74" y="-134" width="22" height="34" rx="9" fill="#b770f0" ${k}/><rect x="52" y="-134" width="22" height="34" rx="9" fill="#b770f0" ${k}/><g transform="translate(-70 -60) rotate(15)"><rect x="-12" y="-22" width="24" height="40" rx="5" fill="#222"/><rect x="-8" y="-17" width="16" height="28" fill="#7fe0ff"/></g>`:'';
+  case 'motya':return front?`<path d="M-56 -150q56 -60 112 0z" fill="#2e9e4f" ${k}/><path d="M30 -152q40 -6 52 10q-30 6 -52 0z" fill="#1f7a3a" ${k}/><g transform="translate(66 -16)"><circle r="20" fill="#fff" ${k}/><path d="M0 -8l8 6-3 9h-10l-3-9z" fill="#222"/></g>`:'';
+  case 'tim':return front?`<g fill="#ffffff55" stroke="#222" stroke-width="4"><rect x="-40" y="-128" width="34" height="30" rx="6"/><rect x="6" y="-128" width="34" height="30" rx="6"/><path d="M-6 -114h12" fill="none"/></g><rect x="-86" y="-72" width="34" height="44" rx="4" fill="#2f6fb5" ${k} transform="rotate(-12 -69 -50)"/>`:'';
+  case 'sonya':return front?`<ellipse cx="-14" cy="-160" rx="48" ry="16" fill="#ff7eb6" ${k} transform="rotate(-14 -14 -160)"/><circle cx="-18" cy="-178" r="6" fill="#ff7eb6" ${k}/><g transform="translate(66 -46) rotate(28)"><rect x="-4" y="-44" width="8" height="48" rx="3" fill="#b5651d" ${k}/><path d="M-6 -44q6 -26 12 0z" fill="#ffcc00" ${k}/></g>`:'';
+  case 'pip':return front?`<path d="M-10 -176q10 -14 20 0" fill="none" stroke="#5aa9e6" stroke-width="7"/><g transform="translate(56 -168)"><circle r="20" fill="#e8322c" ${k}/><path d="M0 -20q8 -14 18 -10q-6 10 -18 10z" fill="#4caf50" stroke="#2b1a10" stroke-width="2"/></g>`:'';
+ }
+ return '';
+}
+
+// ёжик: (0,0) — точка между лапками
+function hog(c,t,o={}){
+ const blink=((t*1.3+c.s*7)%3.2)<0.12;
+ const ey=blink?`<path d="M-30 -112h20M10 -112h20" stroke="#2b1a10" stroke-width="4" stroke-linecap="round"/>`:
+  `<ellipse cx="-20" cy="-112" rx="12" ry="15" fill="#fff" stroke="#2b1a10" stroke-width="2.5"/><ellipse cx="20" cy="-112" rx="12" ry="15" fill="#fff" stroke="#2b1a10" stroke-width="2.5"/><circle cx="-17" cy="-109" r="7" fill="#2b1a10"/><circle cx="23" cy="-109" r="7" fill="#2b1a10"/><circle cx="-15" cy="-112" r="2.4" fill="#fff"/><circle cx="25" cy="-112" r="2.4" fill="#fff"/>`;
+ const arm=o.wave?Math.sin(t*14)*25-40:0;
+ return `${spikes(94,72,15,c.sp)}
+ <circle cx="-48" cy="-150" r="15" fill="${FACE}" stroke="#2b1a10" stroke-width="3"/><circle cx="48" cy="-150" r="15" fill="${FACE}" stroke="#2b1a10" stroke-width="3"/>
+ <ellipse cx="-24" cy="-6" rx="24" ry="11" fill="#5a3b22" stroke="#2b1a10" stroke-width="3"/><ellipse cx="24" cy="-6" rx="24" ry="11" fill="#5a3b22" stroke="#2b1a10" stroke-width="3"/>
+ <ellipse cx="-60" cy="-52" rx="13" ry="24" fill="${FACE}" stroke="#2b1a10" stroke-width="3" transform="rotate(${20} -60 -70)"/>
+ <ellipse cx="60" cy="-52" rx="13" ry="24" fill="${FACE}" stroke="#2b1a10" stroke-width="3" transform="rotate(${-20+arm} 60 -70)"/>
+ <ellipse cx="0" cy="-90" rx="60" ry="72" fill="${FACE}" stroke="#2b1a10" stroke-width="3"/>
+ <path d="M-50 -56q50 18 100 0l-2 40q-48 10 -96 0z" fill="${c.cl}" stroke="#2b1a10" stroke-width="3"/>
+ <circle cx="-38" cy="-86" r="9" fill="#ff9e9e" opacity=".6"/><circle cx="38" cy="-86" r="9" fill="#ff9e9e" opacity=".6"/>
+ ${ey}
+ <ellipse cx="0" cy="-84" rx="22" ry="14" fill="#f8e2c2" stroke="#2b1a10" stroke-width="2.5"/>
+ <ellipse cx="0" cy="-94" rx="10" ry="7" fill="#2b1a10"/>
+ <path d="M-12 -76q12 ${o.open?16:9} 24 0" fill="${o.open?'#7a2b2b':'none'}" stroke="#2b1a10" stroke-width="3" stroke-linecap="round"/>
+ ${acc(c,true)}`;
+}
+
+function ball(c,rot){
+ let d='';const n=18;
+ for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,r=i%2?78:60;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}
+ return `<g transform="rotate(${rot})"><path d="${d}Z" fill="${c.sp}" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/><circle r="52" fill="${c.sp}"/><path d="M-30 -10q20 -30 50 -6M-34 18q30 -14 56 8" fill="none" stroke="#2b1a10" stroke-width="3" opacity=".45"/><circle r="22" cx="14" cy="6" fill="${FACE}" stroke="#2b1a10" stroke-width="3"/><circle cx="26" cy="2" r="5" fill="#2b1a10"/></g>`;
+}
+
+// ---------- текст песни (оригинальный)
+const LYR=[
+ [3.2,8.4,'В Ежевичном Логу рассвет — кто проспал? Таких тут нет!'],
+ [8.4,13.6,'Папа, мама — на посту, а детишки — в суету!'],
+ [13.6,18.8,'Ксюша, Мотя, Тимка, Соня — и малыш, что всех догонит!'],
+ [18.8,24,'Если страшно — не беда: свернёмся в шарик — и айда!'],
+ [26,31,'Колючкины, Колючкины — колючие, но лучшие!'],
+];
+
+// ---------- сцена
+const DOOR={x:250,y:600},CEN={x:700,y:590};
+const ST=i=>3.2+i*2.6;
+const slot=i=>({x:470+i*118,y:708,sc:.5});
+// конфетти: детерминированный рандом
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const CONF=Array.from({length:46},()=>({a:rnd()*Math.PI*2,v:260+rnd()*520,r:rnd()*360,vr:(rnd()-.5)*720,k:rnd()<.5?'leaf':'berry',s:.6+rnd()*.8}));
+
+const svg=document.getElementById('svg');
+svg.innerHTML=`<defs>
+ <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcf5a"/><stop offset="1" stop-color="#3f9a3a"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect id="sky" width="1280" height="720"/>
+<g id="sun"><circle r="140" fill="url(#glow)"/><circle r="56" fill="#ffd23f"/></g>
+<g id="clouds"></g>
+<path d="M0 470Q220 380 470 440T900 410T1280 430V720H0Z" fill="#9edb7a"/>
+<g fill="#3b6e2f">${[560,640,760,880,1010,1130,1230].map((x,i)=>`<circle cx="${x}" cy="${452-(i%3)*10}" r="${36+(i%2)*10}"/><circle cx="${x+34}" cy="${462-(i%2)*8}" r="${28}"/>`).join('')}</g>
+<g fill="#4a2161">${Array.from({length:22},(_, i)=>`<circle cx="${560+i*33+(i%3)*7}" cy="${440+(i*37%30)}" r="7"/>`).join('')}</g>
+<path d="M0 560Q300 500 640 540T1280 520V720H0Z" fill="url(#hill)"/>
+<path d="M250 610Q500 600 700 605T1280 640" fill="none" stroke="#e9d8a6" stroke-width="44" stroke-linecap="round" opacity=".9"/>
+<g id="house">
+ <path d="M110 615L130 330Q250 300 370 330L390 615Z" fill="#9a6232" stroke="#2b1a10" stroke-width="4"/>
+ <path d="M160 360v240M220 350v250M300 352v250M350 360v240" stroke="#7a4a22" stroke-width="5" opacity=".6"/>
+ <path d="M90 360Q100 230 250 220Q400 230 410 360Q330 330 250 345Q170 330 90 360Z" fill="#3f9a3a" stroke="#2b1a10" stroke-width="4"/>
+ <path d="M150 300q30 -30 60 -10M270 270q40 -30 80 0" fill="none" stroke="#2c7a2a" stroke-width="5"/>
+ <circle cx="320" cy="430" r="30" fill="#ffe28a" stroke="#2b1a10" stroke-width="4"/><path d="M320 400v60M290 430h60" stroke="#2b1a10" stroke-width="4"/>
+ <path d="M200 615v-60a50 50 0 0 1 100 0v60z" fill="#3a2414" stroke="#2b1a10" stroke-width="4"/>
+ <g id="door"><path d="M200 615v-60a50 50 0 0 1 100 0v60z" fill="#c9843f" stroke="#2b1a10" stroke-width="4"/><circle cx="282" cy="585" r="6" fill="#ffd23f"/></g>
+ <path d="M100 612q-30 10 -40 8M395 612q30 10 40 8" stroke="#2b1a10" stroke-width="4" fill="none"/>
+</g>
+<g id="dyn"></g>
+<g id="ui"></g>`;
+const $=id=>svg.querySelector('#'+id);
+const sky=$('sky'),sun=$('sun'),clouds=$('clouds'),door=$('door'),dyn=$('dyn'),ui=$('ui');
+
+function cloud(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".92"><circle r="34"/><circle cx="36" cy="6" r="28"/><circle cx="-36" cy="8" r="24"/><rect x="-60" y="8" width="124" height="26" rx="13"/></g>`}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+function render(t){
+ // небо и солнце
+ const day=seg(t,0,3.5);
+ sky.setAttribute('fill',mix('ffb48a','8fd3ff',ioCub(day)));
+ sun.setAttribute('transform',`translate(${lerp(980,1060,day)} ${lerp(560,150,oCub(day))})`);
+ clouds.innerHTML=cloud((180+t*14)%1500-100,130,1)+cloud((760+t*9)%1500-100,90,.8)+cloud((1180+t*11)%1500-100,200,.7);
+ // дверь
+ const dop=t<26?seg(t,2.6,3.0):1-seg(t,26,26.3)*0;
+ door.setAttribute('transform',`translate(200 0) scale(${lerp(1,.08,oCub(dop))} 1) translate(-200 0)`);
+
+ let out='';
+ const lineupPhase=t<23.5;
+ CAST.forEach((c,i)=>{
+  const s0=ST(i),lt=t-s0;
+  if(lt<0)return;
+  let x,y,sc,mode='hog',rot=0,extra={};
+  const big=1.5*c.s, sl=slot(i), small=sl.sc*c.s*1.25;
+  if(t<23.5){
+   if(lt<0.75){ // катится из двери
+    const p=oCub(lt/0.75);
+    x=lerp(DOOR.x,CEN.x,p); y=lerp(DOOR.y,CEN.y,p)-Math.abs(Math.sin(p*Math.PI*2))*70*(1-p);
+    sc=lerp(.5,.75,p)*big; rot=(x-DOOR.x)*1.4; mode='ball';
+   }else if(lt<1.0){ // разворачивается
+    const p=(lt-.75)/.25; x=CEN.x;y=CEN.y;
+    out+=`<g transform="translate(${x} ${y-80*big*(1-p)}) scale(${.75*big*(1-p)})">${ball(c,lt*500)}</g>`;
+    sc=big*oBack(p); mode='hog'; extra.open=true;
+   }else if(lt<2.0){ x=CEN.x;y=CEN.y;sc=big; extra.wave=true; extra.open=lt<1.5;
+   }else if(lt<2.6){ const p=ioCub((lt-2)/.6); x=lerp(CEN.x,sl.x,p); y=lerp(CEN.y,sl.y,p)-Math.sin(p*Math.PI)*90; sc=lerp(big,small,p);
+   }else{ x=sl.x; y=sl.y; sc=small;
+    const jw=seg(t,21.6+i*.12,22.3+i*.12); y-=Math.sin(jw*Math.PI)*45; y-=Math.abs(Math.sin(t*5+i))*3; extra.open=jw>0&&jw<1;
+   }
+  }else if(t<26){
+   const cp=seg(t,23.5,24.0), mv=ioCub(seg(t,24.0,25.3)), fade=seg(t,25.1,25.6);
+   if(cp<1){ x=sl.x;y=sl.y; out+=`<g transform="translate(${x} ${y-40*small}) scale(${.6*small*cp})">${ball(c,t*400)}</g>`; sc=small*(1-cp); }
+   else { x=lerp(sl.x,640,mv); y=lerp(sl.y-40*small,470,mv)-Math.sin(mv*Math.PI)*140; mode='ball'; sc=.6*small*(1-fade); rot=t*600; }
+  }
+  if(t<26 && sc>0.001){
+   if(mode==='ball') out+=`<g transform="translate(${x} ${t<23.5?y-72*sc:y}) scale(${sc})">${ball(c,rot)}</g>`;
+   else out+=`<g transform="translate(${x} ${y}) scale(${sc})">${hog(c,t,extra)}</g>`;
+  }
+  // табличка с именем
+  if(lt>0.95&&lt<2.15){
+   const pin=oBack(seg(lt,.95,1.25)),pout=seg(lt,1.9,2.1);
+   const cx=lerp(1400,1010,pin)+pout*400;
+   out+=`<g transform="translate(${cx} 300) rotate(-3)"><rect x="-200" y="-62" width="400" height="124" rx="22" fill="${c.cl}" stroke="#2b1a10" stroke-width="5"/>
+   <text y="-8" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="44" fill="#fff" stroke="#2b1a10" stroke-width="7" paint-order="stroke">${esc(c.name)}</text>
+   <text y="38" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="600" font-size="21" fill="#fff" stroke="#2b1a10" stroke-width="4" paint-order="stroke">${esc(c.tag)}</text></g>`;
+  }
+ });
+
+ // большой шар
+ if(t>=25.2&&t<26.2){
+  const g=oBack(seg(t,25.2,25.8)), pop=seg(t,26,26.2);
+  const r=lerp(0,2.1,g)*(1-pop);
+  const bounce=Math.abs(Math.sin(seg(t,25.6,26)*Math.PI*2))*30;
+  out+=`<g transform="translate(640 ${430-bounce}) scale(${r})">${ball({sp:'#6e4526'},t*720)}</g>`;
+ }
+ // взрыв + логотип
+ if(t>=26){
+  const lt=t-26;
+  if(lt<.35) out+=`<circle cx="640" cy="430" r="${lerp(60,900,oCub(lt/.35))}" fill="#fff" opacity="${1-lt/.35}"/>`;
+  CONF.forEach(p=>{ if(lt>3)return;
+   const x=640+Math.cos(p.a)*p.v*lt, y=430+Math.sin(p.a)*p.v*lt+380*lt*lt;
+   out+= p.k==='leaf'?`<path transform="translate(${x} ${y}) rotate(${p.r+p.vr*lt}) scale(${p.s})" d="M0 -16q14 16 0 32q-14 -16 0 -32z" fill="#4caf50" stroke="#2b1a10" stroke-width="2"/>`
+     :`<g transform="translate(${x} ${y}) scale(${p.s})" fill="#4a2161" stroke="#2b1a10" stroke-width="1.5"><circle r="7"/><circle cx="9" r="7"/><circle cx="4" cy="-8" r="7"/></g>`;
+  });
+  const lp=oBack(seg(lt,.05,.6)), wob=Math.sin(lt*4)*2.5*(1-seg(lt,1,3));
+  const LET='КОЛЮЧКИНЫ'.split('');
+  out+=`<g transform="translate(640 300) rotate(${wob}) scale(${lp})">`+
+   LET.map((ch,k)=>{const bob=Math.sin(lt*7-k*.7)*8*seg(lt,.6,1);const col=['#ff8a1f','#ffd23f','#7ad04a','#ff6fa8'][k%4];
+    return `<text x="${(k-(LET.length-1)/2)*96}" y="${bob}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="128" fill="${col}" stroke="#2b1a10" stroke-width="14" paint-order="stroke" stroke-linejoin="round">${ch}</text>`}).join('')+
+   `<text y="70" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#4a2161" stroke-width="8" paint-order="stroke" letter-spacing="2">мультсериал</text></g>`;
+  CAST.forEach((c,i)=>{ const p=oBack(seg(lt,.3+i*.08,.75+i*.08)); if(p<=0)return;
+   const x=200+i*147, y=690-Math.abs(Math.sin(lt*5+i*.9))*22*seg(lt,1,1.4);
+   out+=`<g transform="translate(${x} ${y}) scale(${.62*c.s*p})">${hog(c,t,{open:true,wave:i%2==0})}</g>`;});
+ }
+ dyn.innerHTML=out;
+
+ // строка песни + титр серии
+ let u='';
+ const L=LYR.find(l=>t>=l[0]&&t<l[1]);
+ if(L){const a=Math.min(seg(t,L[0],L[0]+.3),1-seg(t,L[1]-.3,L[1]));
+  u+=`<g opacity="${a}"><rect x="140" y="22" width="1000" height="62" rx="31" fill="#4a2161" opacity=".86"/><text x="640" y="63" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="600" font-size="27" fill="#fff">${esc(L[2])}</text></g>`;}
+ if(t>=31){const a=seg(t,31,31.5);
+  u+=`<g opacity="${a}"><rect width="1280" height="720" fill="#fff3d6"/>
+   <g transform="translate(330 400) scale(${oBack(seg(t,31.2,31.8))})"><circle r="150" fill="#e8322c" stroke="#2b1a10" stroke-width="8"/><path d="M-60 -60q-30 30 -20 90" fill="none" stroke="#fff" stroke-width="14" opacity=".4" stroke-linecap="round"/><path d="M0 -150q4 -40 -10 -70" stroke="#5a3b22" stroke-width="14" stroke-linecap="round"/><path d="M0 -190q60 -50 110 -20q-50 50 -110 20z" fill="#4caf50" stroke="#2b1a10" stroke-width="6"/></g>
+   <g transform="translate(470 640) scale(.6)">${hog(CAST[6],t,{open:true,wave:true})}</g>
+   <text x="560" y="330" font-family="Rubik,sans-serif" font-weight="800" font-size="40" fill="#4a2161">Серия 1</text>
+   <text x="560" y="410" font-family="Rubik,sans-serif" font-weight="900" font-size="66" fill="#2a1830">Самое большое</text>
+   <text x="560" y="480" font-family="Rubik,sans-serif" font-weight="900" font-size="66" fill="#e8322c">яблоко</text></g>`;}
+ if(t>END-.4) u+=`<rect width="1280" height="720" fill="#000" opacity="${seg(t,END-.4,END)}"/>`;
+ ui.innerHTML=u;
+}
+
+// ---------- музыка (оригинальная мелодия, синтезатор WebAudio)
+const BEAT=.5, mtof=m=>440*2**((m-69)/12);
+const SCORE=[];
+const chords=[[60,64,67],[65,69,72],[67,71,74],[60,64,67],[57,60,64],[65,69,72],[67,71,74],[67,71,74]];
+const pat=[0,1,2,1,3,2,1,2],rh=[1,0,1,1,1,0,1,1];
+for(let bar=0;bar<16;bar++){
+ const b0=1.0+bar*2; if(b0>=26)break;
+ const ch=chords[bar%8], tones=[...ch,ch[0]+12].map(m=>m+12);
+ for(let k=0;k<8;k++){ if(b0<3.2&&k<4)continue; if(rh[k]&&b0>=3.2)SCORE.push({t:b0+k*.25,d:.22,m:tones[pat[(k+bar)%8]],w:'sq',v:.07}); }
+ for(let q=0;q<4;q++){SCORE.push({t:b0+q*BEAT,d:.4,m:(q%2?ch[2]:ch[0])-24,w:'tri',v:.22});
+  if(b0>=3.2){ if(q%2==0)SCORE.push({t:b0+q*BEAT,d:.15,w:'kick',v:.5}); SCORE.push({t:b0+q*BEAT+.25,d:.05,w:'hat',v:.08});}}
+ ch.forEach(m=>SCORE.push({t:b0,d:1.9,m,w:'sine',v:.04}));
+}
+CAST.forEach((c,i)=>{SCORE.push({t:ST(i),d:.6,w:'whoosh',v:.2});SCORE.push({t:ST(i)+.8,d:.1,w:'pop',v:.3});});
+SCORE.push({t:23.6,d:1.6,w:'whoosh',v:.25});
+// припев на логотипе
+SCORE.push({t:26,d:1.4,w:'crash',v:.35});
+[48,60,64,67,72].forEach(m=>SCORE.push({t:26,d:1.6,m,w:'tri',v:.12}));
+const chorus=[[72,.5],[72,.25],[74,.25],[76,.5],[72,.5],[79,.75],[77,.25],[76,.5],[74,.5],[72,.5],[72,.25],[74,.25],[76,.5],[79,.5],[77,.5],[76,.25],[74,.25],[72,1]];
+let ct=26.6; chorus.forEach(([m,d])=>{SCORE.push({t:ct,d:d*.9,m,w:'sq',v:.08});ct+=d;});
+[[26.6,48],[27.6,53],[28.6,55],[29.6,48],[30.6,48]].forEach(([tt,m])=>{SCORE.push({t:tt,d:.9,m,w:'tri',v:.22});SCORE.push({t:tt,d:.15,w:'kick',v:.5});});
+[[31.2,[60,64,67,72]],].forEach(([tt,ms])=>ms.forEach((m,k)=>SCORE.push({t:tt+k*.12,d:2.2,m:m+12,w:'sine',v:.08})));
+window.SCORE=SCORE; window.render=render; window.END=END;
+
+let ac=null,t0=0,raf=0,nodes=[];
+function noiseBuf(){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB;
+function play(n,at){
+ const g=ac.createGain();g.connect(ac.destination);const T=at+n.t;
+ const env=(a,dec)=>{g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(n.v,T+a);g.gain.exponentialRampToValueAtTime(.0001,T+dec)};
+ if(n.m!==undefined){const o=ac.createOscillator();o.type={sq:'square',tri:'triangle',sine:'sine'}[n.w];o.frequency.value=mtof(n.m);o.connect(g);env(.01,n.d+.08);o.start(T);o.stop(T+n.d+.1);nodes.push(o);return}
+ if(n.w==='kick'||n.w==='pop'){const o=ac.createOscillator();o.type='sine';const k=n.w==='kick';o.frequency.setValueAtTime(k?150:500,T);o.frequency.exponentialRampToValueAtTime(k?45:1500,T+n.d);o.connect(g);env(.003,n.d+.05);o.start(T);o.stop(T+n.d+.06);nodes.push(o);return}
+ const s=ac.createBufferSource();s.buffer=NB;const f=ac.createBiquadFilter();s.connect(f);f.connect(g);
+ if(n.w==='hat'){f.type='highpass';f.frequency.value=7000;env(.002,n.d)}
+ else if(n.w==='crash'){f.type='highpass';f.frequency.value=3000;env(.005,n.d)}
+ else {f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(400,T);f.frequency.exponentialRampToValueAtTime(2400,T+n.d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(n.v,T+n.d*.6);g.gain.linearRampToValueAtTime(0,T+n.d)}
+ s.start(T);s.stop(T+n.d+.05);nodes.push(s);
+}
+const bigB=document.getElementById('big'),bar=document.querySelector('#bar i');
+function stop(){cancelAnimationFrame(raf);nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];bigB.hidden=false;render(28.5);bar.style.width='0'}
+function start(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();NB=NB||noiseBuf()}catch(e){ac=null}
+ stop();bigB.hidden=true;
+ const now=ac?ac.currentTime+.1:performance.now()/1000+.1; t0=now;
+ if(ac)SCORE.forEach(n=>play(n,t0));
+ const loop=()=>{const t=(ac?ac.currentTime:performance.now()/1000)-t0;render(Math.max(0,t));bar.style.width=(clamp(t/END)*100)+'%';
+  if(t<END)raf=requestAnimationFrame(loop);else{bigB.hidden=false;render(28.5)}};
+ loop();
+}
+bigB.onclick=start;document.getElementById('play').onclick=start;document.getElementById('stop').onclick=stop;
+render(28.5);
+
+// ---------- карточки героев и формат
+const mini=c=>`<svg viewBox="-110 -215 220 230" aria-hidden="true"><g transform="scale(${Math.max(c.s,.75)})">${hog(c,1)}</g></svg>`;
+document.getElementById('cast').innerHTML=CAST.map(c=>`<div class="who">${mini(c)}<div><b>${c.name}</b><q>${c.tag}</q><span>${c.about}</span></div></div>`).join('');
+const STEPS=[['Заставка',0,34,'Песенка и знакомство · 0:34'],['Завязка',34,90,'Проблема дня'],['Затея',90,200,'Дети решают сами — и всё запутывается'],['Клубок',200,260,'Кульминация: все сворачиваются'],['Развязка',260,330,'Взрослый или малыш подсказывает выход'],['Финальный гэг',330,360,'Шутка и титры']];
+document.getElementById('steps').innerHTML=STEPS.map(([n,a,b,d])=>`<div class="step"><b>${n}</b><div class="track"><i style="left:${Math.min(a/360*100,100-Math.max((b-a)/360*100,22))}%;width:${Math.max((b-a)/360*100,22)}%" title="${d}">${d}</i></div></div>`).join('');
+}
+</script>
+</body>
+</html>
